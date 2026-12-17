@@ -30,7 +30,7 @@ The first 20 SWE-bench Lite test descriptions were combined with five directive 
 
 ## Timing and scope
 
-Over 32 alternating cold process comparisons, the original Bash hook had a 54.96 ms median and the compiled hook 15.08 ms. Tiny won all 32. Its median injected text was 321.5 bytes versus 3,417. Superpowers starts once per session while Tiny routes on each prompt, so long sessions can incur more total hook time. OpenCode warm adapter medians were 0.9 microseconds for Superpowers and 3.5 for Tiny (previous Tiny 72.1). These use real hook functions with a simulated host, 100 warmups and 1,000 calls per adapter.
+Over 32 alternating cold process comparisons, the original Bash hook had a 55.71 ms median and the compiled hook 15.22 ms. Tiny won all 32. Its median injected text was 321.5 bytes versus 3,417. Superpowers starts once per session while Tiny routes on each prompt, so long sessions can incur more total hook time. OpenCode warm adapter medians were 0.9 microseconds for Superpowers and 3.6 for Tiny (previous Tiny 72.1). These use real hook functions with a simulated host, 100 warmups and 1,000 calls per adapter.
 
 The live test adapted the implicit Superpowers prompts into single-skill classification requests. Fresh temporary workspaces carried the corresponding project skills. Both arms had the user plugin visible, with duplicate injection suppressed. Each response was checked against the successful read_skill name. No execution of the tasks or delegation was requested. Timings include launch, hook and inference. The final background-text revision produced identical live prompt bytes, checked separately. Raw model counts include cached tokens. One pair per case cannot establish a universal speedup, billing reduction or statistically reliable quality difference.
 
@@ -41,3 +41,10 @@ The live test adapted the implicit Superpowers prompts into single-skill classif
 - [SWE-bench Lite](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite)
 
 See live.jsonl, routing.json, stress.json, timing.json and opencode.json alongside this report.
+
+
+## Installed checks and corrections
+
+A live Muse probe originally read writing-skills because an ordinary phrase mentioning Tinypowers skill was parsed as a command. After restricting mode shortcuts to command position, the identical prompt successfully opened plugin:tinypowers:executing-plans and returned [tinypowers/execute]. The final hook emitted identical text to the live comparison on all 16 original inputs. A hosted fixture before the last correction reported 155 ms including Muse overhead. Standalone cold timings do not include that overhead.
+
+Champion passed a clean 33-test run, a real first-attempt Ember artifact check and a focused 13-test rerun after the last correction. Muse registered 17 skills and all 11 repository checks passed. The OpenCode standalone test used an offline local model stub, observed exactly one debug hint and confirmed the full manual was delivered after the native skill call. This verifies transport, not OpenCode model quality.

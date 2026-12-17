@@ -10,6 +10,7 @@ from tinypowers import RULES, route
 root = Path(__file__).resolve().parent
 cases = [v[1] for v in RULES.values()] + ["tinypowers "+mode for mode in RULES]
 cases += [
+    "I have a plan document which needs to be executed. Use the selected Tinypowers skill.",
     "Fix a failed assertion. No delegation.", "Translate the word review.",
     "Review the change.\nBug in this design", "Write a birthday greeting.",
     "The plan document needs to be executed.", "skip tinypowers fix it",

@@ -51,7 +51,7 @@
     ],
     [
       "explicit",
-      "\\b(?:tinypowers\\s+(?:diagnose|design|workers|feedback|finish|loop|orchestrate|isolate|execute|skill|review|debug|speed|plan|build|verify|act))\\b"
+      "^\\s*(?:please\\s+)?(?:(?:use|invoke|activate)\\s+)?tinypowers\\s+(?:diagnose|design|workers|feedback|finish|loop|orchestrate|isolate|execute|skill|review|debug|speed|plan|build|verify|act)\\b"
     ],
     [
       "none",

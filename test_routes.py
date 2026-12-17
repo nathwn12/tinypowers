@@ -120,3 +120,8 @@ class Routing(unittest.TestCase):
                  ("plan","This change involves multiple steps across the database and web app.")]
         for mode,task in cases:
             self.assertIn("/"+mode+"]",route(task))
+
+    def test_mention_is_not_command(self):
+        task = "I have a plan document which needs to be executed. Use read_skill on the selected Tinypowers skill."
+        self.assertIn("/execute]",route(task))
+        self.assertIn("/skill]",route("Please use tinypowers skill"))

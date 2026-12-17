@@ -3,11 +3,11 @@
     "case": "dispatching-parallel-agents",
     "expected": "dispatching-parallel-agents",
     "base": {
-      "ms": 57.5384,
+      "ms": 59.248,
       "size": 3417
     },
     "tiny": {
-      "ms": 17.8404,
+      "ms": 17.1058,
       "size": 338
     },
     "suggested": "dispatching-parallel-agents"
@@ -16,12 +16,12 @@
     "case": "executing-plans",
     "expected": "executing-plans",
     "tiny": {
-      "ms": 15.1413,
+      "ms": 14.7469,
       "size": 323
     },
     "suggested": "executing-plans",
     "base": {
-      "ms": 56.4196,
+      "ms": 57.1816,
       "size": 3417
     }
   },
@@ -29,11 +29,11 @@
     "case": "requesting-code-review",
     "expected": "requesting-code-review",
     "base": {
-      "ms": 55.7887,
+      "ms": 57.889,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.265,
+      "ms": 15.7567,
       "size": 337
     },
     "suggested": "requesting-code-review"
@@ -42,12 +42,12 @@
     "case": "systematic-debugging",
     "expected": "systematic-debugging",
     "tiny": {
-      "ms": 15.3728,
+      "ms": 15.8773,
       "size": 330
     },
     "suggested": "systematic-debugging",
     "base": {
-      "ms": 54.9259,
+      "ms": 55.4937,
       "size": 3417
     }
   },
@@ -55,11 +55,11 @@
     "case": "test-driven-development",
     "expected": "test-driven-development",
     "base": {
-      "ms": 54.5038,
+      "ms": 56.2512,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.6851,
+      "ms": 16.0089,
       "size": 323
     },
     "suggested": "test-driven-development"
@@ -68,12 +68,12 @@
     "case": "writing-plans",
     "expected": "writing-plans",
     "tiny": {
-      "ms": 15.0825,
+      "ms": 15.5652,
       "size": 320
     },
     "suggested": "writing-plans",
     "base": {
-      "ms": 54.6033,
+      "ms": 58.0986,
       "size": 3417
     }
   },
@@ -81,11 +81,11 @@
     "case": "mid-conversation-execute-plan",
     "expected": "subagent-driven-development",
     "base": {
-      "ms": 54.8534,
+      "ms": 56.3586,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.5025,
+      "ms": 15.4271,
       "size": 349
     },
     "suggested": "subagent-driven-development"
@@ -94,12 +94,12 @@
     "case": "please-use-brainstorming",
     "expected": "brainstorming",
     "tiny": {
-      "ms": 14.4417,
+      "ms": 15.3663,
       "size": 306
     },
     "suggested": "brainstorming",
     "base": {
-      "ms": 53.3059,
+      "ms": 54.9276,
       "size": 3417
     }
   },
@@ -107,11 +107,11 @@
     "case": "subagent-driven-development-please",
     "expected": "subagent-driven-development",
     "base": {
-      "ms": 53.1505,
+      "ms": 55.7211,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.8604,
+      "ms": 15.3332,
       "size": 349
     },
     "suggested": "subagent-driven-development"
@@ -120,12 +120,12 @@
     "case": "use-systematic-debugging",
     "expected": "systematic-debugging",
     "tiny": {
-      "ms": 15.5562,
+      "ms": 15.4184,
       "size": 330
     },
     "suggested": "systematic-debugging",
     "base": {
-      "ms": 55.0878,
+      "ms": 56.728,
       "size": 3417
     }
   },
@@ -133,11 +133,11 @@
     "case": "control0",
     "expected": "none",
     "base": {
-      "ms": 54.803,
+      "ms": 54.7995,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.4509,
+      "ms": 14.6976,
       "size": 0
     },
     "suggested": "none"
@@ -146,12 +146,12 @@
     "case": "control1",
     "expected": "none",
     "tiny": {
-      "ms": 15.2925,
+      "ms": 14.6784,
       "size": 0
     },
     "suggested": "none",
     "base": {
-      "ms": 54.9963,
+      "ms": 55.7042,
       "size": 3417
     }
   },
@@ -159,11 +159,11 @@
     "case": "control2",
     "expected": "none",
     "base": {
-      "ms": 54.1714,
+      "ms": 60.2569,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.3076,
+      "ms": 15.2414,
       "size": 0
     },
     "suggested": "none"
@@ -172,12 +172,12 @@
     "case": "control3",
     "expected": "none",
     "tiny": {
-      "ms": 15.0986,
+      "ms": 15.5465,
       "size": 0
     },
     "suggested": "none",
     "base": {
-      "ms": 55.483,
+      "ms": 56.3407,
       "size": 3417
     }
   },
@@ -185,11 +185,11 @@
     "case": "control4",
     "expected": "none",
     "base": {
-      "ms": 54.8338,
+      "ms": 54.661,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.6509,
+      "ms": 14.5714,
       "size": 0
     },
     "suggested": "none"
@@ -198,12 +198,12 @@
     "case": "control5",
     "expected": "none",
     "tiny": {
-      "ms": 14.0382,
+      "ms": 14.1325,
       "size": 0
     },
     "suggested": "none",
     "base": {
-      "ms": 54.7044,
+      "ms": 56.89,
       "size": 3417
     }
   },
@@ -211,12 +211,12 @@
     "case": "dispatching-parallel-agents",
     "expected": "dispatching-parallel-agents",
     "tiny": {
-      "ms": 15.2059,
+      "ms": 16.1027,
       "size": 338
     },
     "suggested": "dispatching-parallel-agents",
     "base": {
-      "ms": 55.7679,
+      "ms": 59.5019,
       "size": 3417
     }
   },
@@ -224,11 +224,11 @@
     "case": "executing-plans",
     "expected": "executing-plans",
     "base": {
-      "ms": 55.2555,
+      "ms": 58.1835,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.4528,
+      "ms": 15.9082,
       "size": 323
     },
     "suggested": "executing-plans"
@@ -237,12 +237,12 @@
     "case": "requesting-code-review",
     "expected": "requesting-code-review",
     "tiny": {
-      "ms": 16.38,
+      "ms": 16.8879,
       "size": 337
     },
     "suggested": "requesting-code-review",
     "base": {
-      "ms": 55.5639,
+      "ms": 59.2355,
       "size": 3417
     }
   },
@@ -250,11 +250,11 @@
     "case": "systematic-debugging",
     "expected": "systematic-debugging",
     "base": {
-      "ms": 54.8389,
+      "ms": 55.6251,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.3159,
+      "ms": 15.8157,
       "size": 330
     },
     "suggested": "systematic-debugging"
@@ -263,12 +263,12 @@
     "case": "test-driven-development",
     "expected": "test-driven-development",
     "tiny": {
-      "ms": 15.4275,
+      "ms": 16.4249,
       "size": 323
     },
     "suggested": "test-driven-development",
     "base": {
-      "ms": 55.188,
+      "ms": 57.5918,
       "size": 3417
     }
   },
@@ -276,11 +276,11 @@
     "case": "writing-plans",
     "expected": "writing-plans",
     "base": {
-      "ms": 53.8339,
+      "ms": 54.7751,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.3102,
+      "ms": 14.4929,
       "size": 320
     },
     "suggested": "writing-plans"
@@ -289,12 +289,12 @@
     "case": "mid-conversation-execute-plan",
     "expected": "subagent-driven-development",
     "tiny": {
-      "ms": 14.6998,
+      "ms": 14.6775,
       "size": 349
     },
     "suggested": "subagent-driven-development",
     "base": {
-      "ms": 55.1164,
+      "ms": 55.4891,
       "size": 3417
     }
   },
@@ -302,11 +302,11 @@
     "case": "please-use-brainstorming",
     "expected": "brainstorming",
     "base": {
-      "ms": 55.173,
+      "ms": 54.9593,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.0029,
+      "ms": 14.8395,
       "size": 306
     },
     "suggested": "brainstorming"
@@ -315,12 +315,12 @@
     "case": "subagent-driven-development-please",
     "expected": "subagent-driven-development",
     "tiny": {
-      "ms": 14.951,
+      "ms": 15.2047,
       "size": 349
     },
     "suggested": "subagent-driven-development",
     "base": {
-      "ms": 55.1591,
+      "ms": 55.6823,
       "size": 3417
     }
   },
@@ -328,11 +328,11 @@
     "case": "use-systematic-debugging",
     "expected": "systematic-debugging",
     "base": {
-      "ms": 54.2082,
+      "ms": 53.5238,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.9001,
+      "ms": 14.6234,
       "size": 330
     },
     "suggested": "systematic-debugging"
@@ -341,12 +341,12 @@
     "case": "control0",
     "expected": "none",
     "tiny": {
-      "ms": 14.7042,
+      "ms": 15.0695,
       "size": 0
     },
     "suggested": "none",
     "base": {
-      "ms": 53.5582,
+      "ms": 55.7607,
       "size": 3417
     }
   },
@@ -354,11 +354,11 @@
     "case": "control1",
     "expected": "none",
     "base": {
-      "ms": 54.403,
+      "ms": 54.2938,
       "size": 3417
     },
     "tiny": {
-      "ms": 16.1363,
+      "ms": 14.4966,
       "size": 0
     },
     "suggested": "none"
@@ -367,12 +367,12 @@
     "case": "control2",
     "expected": "none",
     "tiny": {
-      "ms": 15.0692,
+      "ms": 14.6414,
       "size": 0
     },
     "suggested": "none",
     "base": {
-      "ms": 56.1838,
+      "ms": 54.9884,
       "size": 3417
     }
   },
@@ -380,11 +380,11 @@
     "case": "control3",
     "expected": "none",
     "base": {
-      "ms": 55.5479,
+      "ms": 54.257,
       "size": 3417
     },
     "tiny": {
-      "ms": 15.0308,
+      "ms": 15.0619,
       "size": 0
     },
     "suggested": "none"
@@ -393,12 +393,12 @@
     "case": "control4",
     "expected": "none",
     "tiny": {
-      "ms": 14.9414,
+      "ms": 14.7914,
       "size": 0
     },
     "suggested": "none",
     "base": {
-      "ms": 56.1896,
+      "ms": 54.817,
       "size": 3417
     }
   },
@@ -406,11 +406,11 @@
     "case": "control5",
     "expected": "none",
     "base": {
-      "ms": 53.8571,
+      "ms": 54.8455,
       "size": 3417
     },
     "tiny": {
-      "ms": 14.8833,
+      "ms": 15.0741,
       "size": 0
     },
     "suggested": "none"

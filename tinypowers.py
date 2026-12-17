@@ -104,7 +104,7 @@ INTENTS = [
     ("plan", r"^\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\b[^\n]{0,170}[.:!?]\s*\n"),
     ("build", r"^\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\b[^\n]{0,160}[.:!?]\s*\n"),
     ("named", word("|".join(BY_NAME))),
-    ("explicit", word(r"tinypowers\s+(?:" + "|".join(RULES) + ")")),
+    ("explicit", r"^\s*(?:please\s+)?(?:(?:use|invoke|activate)\s+)?tinypowers\s+(?:" + "|".join(RULES) + r")\b"),
     ("none", r"^\s*(?:please\s+)?(?:translate|rephrase|paraphrase|proofread|thanks?|thank you|summari[sz]e)\b"),
     ("none", r"^\s*(?:please )?(?:write|compose|draft|make|create|give me)\b.{0,64}\b(?:poem|greeting|birthday card|song|recipe|book review|movie review|haiku|short story|cover letter)\b"),
     ("none", r"^\s*(?:please\s+)?(?:add|sum|subtract|multiply|divide)\s+(?:[-+]?\d+(?:\.\d+)?\s*(?:[+*/-]|(?:to|and|from|by)\s+[-+]?\d)|[\w-]+\s+(?:to|and|from)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)"),
