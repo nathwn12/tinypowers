@@ -1,3 +1,7 @@
+# Routing and skill loading
+
+[Paired routing results and limitations](evidence/routing/report.md) cover the native hook, the OpenCode adapter and six paired Muse sessions.
+
 # Full library benchmark
 
 [Raw rows](evidence/full-library.jsonl) and [runner](benchmarks/full_library.py).

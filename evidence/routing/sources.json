@@ -1,0 +1,62 @@
+[
+  {
+    "case": "dispatching-parallel-agents",
+    "expected": "dispatching-parallel-agents",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/09046c046b23486e707b0beebb7c6e777b3c426f/tests/skill-triggering/prompts/dispatching-parallel-agents.txt",
+    "sha256": "67b28b5f81077f615fe0451bfba88808f2f5c67deded1749203310387c59e9e7"
+  },
+  {
+    "case": "executing-plans",
+    "expected": "executing-plans",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/09046c046b23486e707b0beebb7c6e777b3c426f/tests/skill-triggering/prompts/executing-plans.txt",
+    "sha256": "5068cf81a2457d97fe123c8ecfc2a24f40f9e40c92db05a020a1f0a8b5602feb"
+  },
+  {
+    "case": "requesting-code-review",
+    "expected": "requesting-code-review",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/09046c046b23486e707b0beebb7c6e777b3c426f/tests/skill-triggering/prompts/requesting-code-review.txt",
+    "sha256": "03e2b0e481f8a01d07e16e78e51bfe4da4fd37f99e4f905e512aab3851b59631"
+  },
+  {
+    "case": "systematic-debugging",
+    "expected": "systematic-debugging",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/09046c046b23486e707b0beebb7c6e777b3c426f/tests/skill-triggering/prompts/systematic-debugging.txt",
+    "sha256": "0437808740660ed5172ab2e4db3b2ec885c090d5763b77201682d4bd6177b67c"
+  },
+  {
+    "case": "test-driven-development",
+    "expected": "test-driven-development",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/09046c046b23486e707b0beebb7c6e777b3c426f/tests/skill-triggering/prompts/test-driven-development.txt",
+    "sha256": "4997992d4060048b179271d798185d6a61e816615e32399c0d11cf62df9cecbd"
+  },
+  {
+    "case": "writing-plans",
+    "expected": "writing-plans",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/09046c046b23486e707b0beebb7c6e777b3c426f/tests/skill-triggering/prompts/writing-plans.txt",
+    "sha256": "77f0352201c6727b6a6733726dfbf94e13c7ba7249364565ecc17fc44b7b787e"
+  },
+  {
+    "case": "mid-conversation-execute-plan",
+    "expected": "subagent-driven-development",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/522986dabe61efd8bee711a6ffe30df679cf6195/tests/explicit-skill-requests/prompts/mid-conversation-execute-plan.txt",
+    "sha256": "601301c1da6e138427c5c1b18acf34b3931bdd08397c3aec7bc94bec30d5c606"
+  },
+  {
+    "case": "please-use-brainstorming",
+    "expected": "brainstorming",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/522986dabe61efd8bee711a6ffe30df679cf6195/tests/explicit-skill-requests/prompts/please-use-brainstorming.txt",
+    "sha256": "de9508ffad9e29ee8ddda26ed9403b4a650e1081df39800edb6b56a6a3a859dd"
+  },
+  {
+    "case": "subagent-driven-development-please",
+    "expected": "subagent-driven-development",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/522986dabe61efd8bee711a6ffe30df679cf6195/tests/explicit-skill-requests/prompts/subagent-driven-development-please.txt",
+    "sha256": "c2499520cb588008437148facc965800e4a302baa1cc4d726f5b02bfcfc5f3e1"
+  },
+  {
+    "case": "use-systematic-debugging",
+    "expected": "systematic-debugging",
+    "url": "https://raw.githubusercontent.com/obra/superpowers/522986dabe61efd8bee711a6ffe30df679cf6195/tests/explicit-skill-requests/prompts/use-systematic-debugging.txt",
+    "sha256": "4aa7a8da6f68bb22d2b1fb66aeb26c1bed6fdf86d33d2d6f7a9752334856a990"
+  }
+]

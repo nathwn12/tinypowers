@@ -46,11 +46,13 @@ Use the [Champion integration](https://github.com/nathwn12/champion). It include
 
 ### Muse
 
+The staging script builds a native prompt hook when Go 1.22+ is installed. It uses the standard library, reads the same generated rules as OpenCode, and opens just the selected manual. No server is needed. Without Go, or with TINYPOWERS_PYTHON_ONLY=1 during staging, it installs the Python hook. The presence of preview-roots.txt selects the Python preview policy for prompt handling. Removing the file restores the compiled path.
+
 Run python stage_muse.py to copy the plugin, hook and library to ~/.config/tinypowers. This updates existing staged files. Validate the printed directory with muse plugins validate. Install that directory with muse plugins install and --scope user. For existing installations run muse plugins update tinypowers. Review the hook, then run muse plugins approve tinypowers:hook:route. Verify with muse plugins inspect tinypowers. Expect 17 skills and one prompt hook. Start a fresh session after changing the manifest.
 
 ### OpenCode v2
 
-Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. The JS adapter registers all 17 manuals through skill.transform and routes from the latest user message. Install only one copy. Regenerate rules with python export_routes.py when changing the router.
+Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. The JS adapter registers all 17 manuals through skill.transform and routes from the latest user message. OpenCode caches short procedures until plugin reload. Install only one copy. Regenerate rules with python export_routes.py when changing the router.
 
 ### Other hosts
 
@@ -69,6 +71,6 @@ Never allowlist an untrusted project or a directory containing private data.
 
 ## Validation
 
-Run python -m unittest test_routes and python check_opencode.py from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
+Run python -m unittest test_routes, python check_muse.py and python check_opencode.py from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
 
 Original work copyright Jesse Vincent, 2025. See [MIT license](LICENSE).

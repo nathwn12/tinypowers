@@ -1,0 +1,418 @@
+[
+  {
+    "case": "dispatching-parallel-agents",
+    "expected": "dispatching-parallel-agents",
+    "base": {
+      "ms": 57.5384,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 17.8404,
+      "size": 338
+    },
+    "suggested": "dispatching-parallel-agents"
+  },
+  {
+    "case": "executing-plans",
+    "expected": "executing-plans",
+    "tiny": {
+      "ms": 15.1413,
+      "size": 323
+    },
+    "suggested": "executing-plans",
+    "base": {
+      "ms": 56.4196,
+      "size": 3417
+    }
+  },
+  {
+    "case": "requesting-code-review",
+    "expected": "requesting-code-review",
+    "base": {
+      "ms": 55.7887,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.265,
+      "size": 337
+    },
+    "suggested": "requesting-code-review"
+  },
+  {
+    "case": "systematic-debugging",
+    "expected": "systematic-debugging",
+    "tiny": {
+      "ms": 15.3728,
+      "size": 330
+    },
+    "suggested": "systematic-debugging",
+    "base": {
+      "ms": 54.9259,
+      "size": 3417
+    }
+  },
+  {
+    "case": "test-driven-development",
+    "expected": "test-driven-development",
+    "base": {
+      "ms": 54.5038,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.6851,
+      "size": 323
+    },
+    "suggested": "test-driven-development"
+  },
+  {
+    "case": "writing-plans",
+    "expected": "writing-plans",
+    "tiny": {
+      "ms": 15.0825,
+      "size": 320
+    },
+    "suggested": "writing-plans",
+    "base": {
+      "ms": 54.6033,
+      "size": 3417
+    }
+  },
+  {
+    "case": "mid-conversation-execute-plan",
+    "expected": "subagent-driven-development",
+    "base": {
+      "ms": 54.8534,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.5025,
+      "size": 349
+    },
+    "suggested": "subagent-driven-development"
+  },
+  {
+    "case": "please-use-brainstorming",
+    "expected": "brainstorming",
+    "tiny": {
+      "ms": 14.4417,
+      "size": 306
+    },
+    "suggested": "brainstorming",
+    "base": {
+      "ms": 53.3059,
+      "size": 3417
+    }
+  },
+  {
+    "case": "subagent-driven-development-please",
+    "expected": "subagent-driven-development",
+    "base": {
+      "ms": 53.1505,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.8604,
+      "size": 349
+    },
+    "suggested": "subagent-driven-development"
+  },
+  {
+    "case": "use-systematic-debugging",
+    "expected": "systematic-debugging",
+    "tiny": {
+      "ms": 15.5562,
+      "size": 330
+    },
+    "suggested": "systematic-debugging",
+    "base": {
+      "ms": 55.0878,
+      "size": 3417
+    }
+  },
+  {
+    "case": "control0",
+    "expected": "none",
+    "base": {
+      "ms": 54.803,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.4509,
+      "size": 0
+    },
+    "suggested": "none"
+  },
+  {
+    "case": "control1",
+    "expected": "none",
+    "tiny": {
+      "ms": 15.2925,
+      "size": 0
+    },
+    "suggested": "none",
+    "base": {
+      "ms": 54.9963,
+      "size": 3417
+    }
+  },
+  {
+    "case": "control2",
+    "expected": "none",
+    "base": {
+      "ms": 54.1714,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.3076,
+      "size": 0
+    },
+    "suggested": "none"
+  },
+  {
+    "case": "control3",
+    "expected": "none",
+    "tiny": {
+      "ms": 15.0986,
+      "size": 0
+    },
+    "suggested": "none",
+    "base": {
+      "ms": 55.483,
+      "size": 3417
+    }
+  },
+  {
+    "case": "control4",
+    "expected": "none",
+    "base": {
+      "ms": 54.8338,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.6509,
+      "size": 0
+    },
+    "suggested": "none"
+  },
+  {
+    "case": "control5",
+    "expected": "none",
+    "tiny": {
+      "ms": 14.0382,
+      "size": 0
+    },
+    "suggested": "none",
+    "base": {
+      "ms": 54.7044,
+      "size": 3417
+    }
+  },
+  {
+    "case": "dispatching-parallel-agents",
+    "expected": "dispatching-parallel-agents",
+    "tiny": {
+      "ms": 15.2059,
+      "size": 338
+    },
+    "suggested": "dispatching-parallel-agents",
+    "base": {
+      "ms": 55.7679,
+      "size": 3417
+    }
+  },
+  {
+    "case": "executing-plans",
+    "expected": "executing-plans",
+    "base": {
+      "ms": 55.2555,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.4528,
+      "size": 323
+    },
+    "suggested": "executing-plans"
+  },
+  {
+    "case": "requesting-code-review",
+    "expected": "requesting-code-review",
+    "tiny": {
+      "ms": 16.38,
+      "size": 337
+    },
+    "suggested": "requesting-code-review",
+    "base": {
+      "ms": 55.5639,
+      "size": 3417
+    }
+  },
+  {
+    "case": "systematic-debugging",
+    "expected": "systematic-debugging",
+    "base": {
+      "ms": 54.8389,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.3159,
+      "size": 330
+    },
+    "suggested": "systematic-debugging"
+  },
+  {
+    "case": "test-driven-development",
+    "expected": "test-driven-development",
+    "tiny": {
+      "ms": 15.4275,
+      "size": 323
+    },
+    "suggested": "test-driven-development",
+    "base": {
+      "ms": 55.188,
+      "size": 3417
+    }
+  },
+  {
+    "case": "writing-plans",
+    "expected": "writing-plans",
+    "base": {
+      "ms": 53.8339,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.3102,
+      "size": 320
+    },
+    "suggested": "writing-plans"
+  },
+  {
+    "case": "mid-conversation-execute-plan",
+    "expected": "subagent-driven-development",
+    "tiny": {
+      "ms": 14.6998,
+      "size": 349
+    },
+    "suggested": "subagent-driven-development",
+    "base": {
+      "ms": 55.1164,
+      "size": 3417
+    }
+  },
+  {
+    "case": "please-use-brainstorming",
+    "expected": "brainstorming",
+    "base": {
+      "ms": 55.173,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.0029,
+      "size": 306
+    },
+    "suggested": "brainstorming"
+  },
+  {
+    "case": "subagent-driven-development-please",
+    "expected": "subagent-driven-development",
+    "tiny": {
+      "ms": 14.951,
+      "size": 349
+    },
+    "suggested": "subagent-driven-development",
+    "base": {
+      "ms": 55.1591,
+      "size": 3417
+    }
+  },
+  {
+    "case": "use-systematic-debugging",
+    "expected": "systematic-debugging",
+    "base": {
+      "ms": 54.2082,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.9001,
+      "size": 330
+    },
+    "suggested": "systematic-debugging"
+  },
+  {
+    "case": "control0",
+    "expected": "none",
+    "tiny": {
+      "ms": 14.7042,
+      "size": 0
+    },
+    "suggested": "none",
+    "base": {
+      "ms": 53.5582,
+      "size": 3417
+    }
+  },
+  {
+    "case": "control1",
+    "expected": "none",
+    "base": {
+      "ms": 54.403,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 16.1363,
+      "size": 0
+    },
+    "suggested": "none"
+  },
+  {
+    "case": "control2",
+    "expected": "none",
+    "tiny": {
+      "ms": 15.0692,
+      "size": 0
+    },
+    "suggested": "none",
+    "base": {
+      "ms": 56.1838,
+      "size": 3417
+    }
+  },
+  {
+    "case": "control3",
+    "expected": "none",
+    "base": {
+      "ms": 55.5479,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 15.0308,
+      "size": 0
+    },
+    "suggested": "none"
+  },
+  {
+    "case": "control4",
+    "expected": "none",
+    "tiny": {
+      "ms": 14.9414,
+      "size": 0
+    },
+    "suggested": "none",
+    "base": {
+      "ms": 56.1896,
+      "size": 3417
+    }
+  },
+  {
+    "case": "control5",
+    "expected": "none",
+    "base": {
+      "ms": 53.8571,
+      "size": 3417
+    },
+    "tiny": {
+      "ms": 14.8833,
+      "size": 0
+    },
+    "suggested": "none"
+  }
+]

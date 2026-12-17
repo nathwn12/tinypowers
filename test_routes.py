@@ -99,3 +99,24 @@ class Routing(unittest.TestCase):
         for suffix in ["no delegation", "do not delegate", "no file changes or delegation", "without delegating"]:
             self.assertIn("/debug]",route("Fix the failing test. "+suffix))
         self.assertIn("/orchestrate]",route("delegate tests"))
+
+    def test_action_and_background(self):
+        for mode, task in [("build","Implement the following feature."),
+                           ("plan","Write a plan for this issue."),
+                           ("debug","Fix this issue."),
+                           ("verify","Verify the reported resolution."),
+                           ("review","Review this diff.")]:
+            self.assertIn("/"+mode+"]",route(task+"\nA test failed after the design review."))
+        for prompt in ["Write a birthday greeting.", "Add 7 and 9.", "Translate the word review into Chinese."]:
+            self.assertEqual(route(prompt),"")
+
+    def test_software_requests_with_unrelated_vocabulary(self):
+        self.assertIn("/build]",route("Add 2 tests for the birthday field"))
+        self.assertIn("/debug]",route("Fix a broken recipe parser"))
+
+    def test_implicit_intent(self):
+        cases = [("orchestrate","There are several unrelated failures. Can you investigate?"),
+                 ("execute","There is a plan document that needs to be executed."),
+                 ("plan","This change involves multiple steps across the database and web app.")]
+        for mode,task in cases:
+            self.assertIn("/"+mode+"]",route(task))

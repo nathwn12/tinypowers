@@ -1,9 +1,8 @@
 import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync } from 'node:fs'
-const {base,rules,negated}=JSON.parse(readFileSync(new URL('./routes.json',import.meta.url),'utf8'))
+const {base,names,negated,intents,followup}=JSON.parse(readFileSync(new URL('./routes.json',import.meta.url),'utf8'))
 const skillsRoot=new URL(existsSync(new URL('./skills',import.meta.url))?'./skills/':'../../skills/',import.meta.url)
-const byName=new Map(Object.entries(rules).map(([mode,[,name]])=>[name,mode]))
-const named=new RegExp("\\b("+[...byName.keys()].join("|")+")\\b","i")
+const byName=new Map(Object.entries(names).map(([mode,name])=>[name,mode]))
 const extractAndStripFrontmatter = (content) => {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) return { frontmatter: {}, content };
@@ -47,20 +46,34 @@ function readSkill(name){
   return {id:name,name,description:frontmatter.description,path,content}
 }
 const ignored=new RegExp(negated,"gi")
-const matches=Object.entries(rules).map(([key,[pattern]])=>[key,new RegExp("\\b(?:"+pattern+")\\b","i")])
-const explicit=new RegExp("\\btinypowers\\s+("+Object.keys(rules).join("|")+")\\b","i")
-
+const matches=intents.map(([mode,pattern])=>[mode,new RegExp(pattern,"i")])
+const action=new RegExp(followup,'i')
+const cards=new Map()
+function cardFor(name){
+  if(!cards.has(name)) cards.set(name,readSkill(name).content.split("## Tinypowers\n\n")[1].split("\n\n")[0])
+  return cards.get(name)
+}
+function select(q){
+  for(const [mode,re] of matches){
+    const hit=re.exec(q)
+    if(!hit) continue
+    if(mode==="off" || mode==="none") return
+    if(mode==="question"){
+      if(action.test(q) || q.includes("tinypowers")) continue
+      return
+    }
+    if(mode==="named") return byName.get(hit[0])
+    if(mode==="explicit") return hit[0].split(/\s+/).at(-1)
+    return mode
+  }
+}
 export function route(task){
-  let q=task.slice(0,8192).toLowerCase()
-  if(process.env.TINYPOWERS_OFF==="1" || /\b(skip|disable|no|without) tinypowers\b/.test(q)) return ""
-  q=q.replace(ignored," ")
-  const selected=byName.get(named.exec(q)?.[1])
-  if(!selected && !q.includes("tinypowers") && /^\s*(what (is|are|does)|explain|define|why is|how (do i|does))\b/.test(q) && !/\b(and|then) (fix|implement|add|build|change)\b/.test(q)) return ""
-  const key=selected || explicit.exec(q)?.[1] || matches.find(([,re])=>re.test(q))?.[0] || (q.includes("tinypowers")?"act":null)
+  if(process.env.TINYPOWERS_OFF==="1") return ""
+  const q=task.slice(0,8192)
+  const key=select(q.toLowerCase().replace(ignored," "))
   if(!key) return ""
-  const name=rules[key][1]
-  const card=readSkill(name).content.split("## Tinypowers\n\n")[1].split("\n\n")[0]
-  return "[tinypowers/"+key+"] "+name+" | "+card+" "+base
+  const name=names[key]
+  return "[tinypowers/"+key+"] "+name+" | "+cardFor(name)+" "+base
 }
 
 export function inject(event){
@@ -74,6 +87,7 @@ export function inject(event){
 }
 
 export default {id:"tinypowers",async setup(ctx){
+  cards.clear()
   const catalog=[]
   for(const name of byName.keys()){
     try { catalog.push(readSkill(name)) }

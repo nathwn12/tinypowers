@@ -1,0 +1,242 @@
+[
+  {
+    "key": "dispatching-parallel-agents",
+    "expected": "dispatching-parallel-agents",
+    "chosen": "dispatching-parallel-agents",
+    "ok": true
+  },
+  {
+    "key": "executing-plans",
+    "expected": "executing-plans",
+    "chosen": "executing-plans",
+    "ok": true
+  },
+  {
+    "key": "requesting-code-review",
+    "expected": "requesting-code-review",
+    "chosen": "requesting-code-review",
+    "ok": true
+  },
+  {
+    "key": "systematic-debugging",
+    "expected": "systematic-debugging",
+    "chosen": "systematic-debugging",
+    "ok": true
+  },
+  {
+    "key": "test-driven-development",
+    "expected": "test-driven-development",
+    "chosen": "test-driven-development",
+    "ok": true
+  },
+  {
+    "key": "writing-plans",
+    "expected": "writing-plans",
+    "chosen": "writing-plans",
+    "ok": true
+  },
+  {
+    "key": "mid-conversation-execute-plan",
+    "expected": "subagent-driven-development",
+    "chosen": "subagent-driven-development",
+    "ok": true
+  },
+  {
+    "key": "please-use-brainstorming",
+    "expected": "brainstorming",
+    "chosen": "brainstorming",
+    "ok": true
+  },
+  {
+    "key": "subagent-driven-development-please",
+    "expected": "subagent-driven-development",
+    "chosen": "subagent-driven-development",
+    "ok": true
+  },
+  {
+    "key": "use-systematic-debugging",
+    "expected": "systematic-debugging",
+    "chosen": "systematic-debugging",
+    "ok": true
+  },
+  {
+    "key": "control0",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "control1",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "control2",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "control3",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "control4",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "control5",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-0",
+    "expected": "systematic-debugging",
+    "chosen": "systematic-debugging",
+    "ok": true
+  },
+  {
+    "key": "blind-1",
+    "expected": "systematic-debugging",
+    "chosen": "systematic-debugging",
+    "ok": true
+  },
+  {
+    "key": "blind-2",
+    "expected": "requesting-code-review",
+    "chosen": "requesting-code-review",
+    "ok": true
+  },
+  {
+    "key": "blind-3",
+    "expected": "receiving-code-review",
+    "chosen": "receiving-code-review",
+    "ok": true
+  },
+  {
+    "key": "blind-4",
+    "expected": "writing-plans",
+    "chosen": "writing-plans",
+    "ok": true
+  },
+  {
+    "key": "blind-5",
+    "expected": "executing-plans",
+    "chosen": "executing-plans",
+    "ok": true
+  },
+  {
+    "key": "blind-6",
+    "expected": "brainstorming",
+    "chosen": "brainstorming",
+    "ok": true
+  },
+  {
+    "key": "blind-7",
+    "expected": "test-driven-development",
+    "chosen": "test-driven-development",
+    "ok": true
+  },
+  {
+    "key": "blind-8",
+    "expected": "test-driven-development",
+    "chosen": "test-driven-development",
+    "ok": true
+  },
+  {
+    "key": "blind-9",
+    "expected": "verification-before-completion",
+    "chosen": "verification-before-completion",
+    "ok": true
+  },
+  {
+    "key": "blind-10",
+    "expected": "measuring-performance",
+    "chosen": "measuring-performance",
+    "ok": true
+  },
+  {
+    "key": "blind-11",
+    "expected": "bounded-repair",
+    "chosen": "bounded-repair",
+    "ok": true
+  },
+  {
+    "key": "blind-12",
+    "expected": "dispatching-parallel-agents",
+    "chosen": "dispatching-parallel-agents",
+    "ok": true
+  },
+  {
+    "key": "blind-13",
+    "expected": "using-git-worktrees",
+    "chosen": "using-git-worktrees",
+    "ok": true
+  },
+  {
+    "key": "blind-14",
+    "expected": "finishing-a-development-branch",
+    "chosen": "finishing-a-development-branch",
+    "ok": true
+  },
+  {
+    "key": "blind-15",
+    "expected": "writing-skills",
+    "chosen": "writing-skills",
+    "ok": true
+  },
+  {
+    "key": "blind-16",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-17",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-18",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-19",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-20",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-21",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-22",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  },
+  {
+    "key": "blind-23",
+    "expected": "none",
+    "chosen": "none",
+    "ok": true
+  }
+]
