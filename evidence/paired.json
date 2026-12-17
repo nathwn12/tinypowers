@@ -1,0 +1,392 @@
+[
+  {
+    "case": "fix the off-by-one bug",
+    "base": {
+      "bytes": 3565,
+      "ready_ms": 129.0867,
+      "total_ms": 183.3215
+    },
+    "tiny": {
+      "bytes": 392,
+      "ready_ms": 0.3855,
+      "total_ms": 42.871
+    }
+  },
+  {
+    "case": "implement doubling",
+    "tiny": {
+      "bytes": 393,
+      "ready_ms": 0.063,
+      "total_ms": 49.8017
+    },
+    "base": {
+      "bytes": 3561,
+      "ready_ms": 106.4104,
+      "total_ms": 147.5667
+    }
+  },
+  {
+    "case": "optimize the square",
+    "base": {
+      "bytes": 3562,
+      "ready_ms": 61.6844,
+      "total_ms": 111.3155
+    },
+    "tiny": {
+      "bytes": 379,
+      "ready_ms": 0.1323,
+      "total_ms": 43.0736
+    }
+  },
+  {
+    "case": "verify floor division",
+    "tiny": {
+      "bytes": 373,
+      "ready_ms": 0.063,
+      "total_ms": 49.4554
+    },
+    "base": {
+      "bytes": 3564,
+      "ready_ms": 66.5455,
+      "total_ms": 110.4647
+    }
+  },
+  {
+    "case": "review parity",
+    "base": {
+      "bytes": 3556,
+      "ready_ms": 131.8584,
+      "total_ms": 177.4767
+    },
+    "tiny": {
+      "bytes": 383,
+      "ready_ms": 0.0502,
+      "total_ms": 42.3873
+    }
+  },
+  {
+    "case": "fix the off-by-one bug",
+    "tiny": {
+      "bytes": 392,
+      "ready_ms": 0.0753,
+      "total_ms": 42.1645
+    },
+    "base": {
+      "bytes": 3565,
+      "ready_ms": 134.8382,
+      "total_ms": 172.7816
+    }
+  },
+  {
+    "case": "implement doubling",
+    "base": {
+      "bytes": 3561,
+      "ready_ms": 56.4533,
+      "total_ms": 93.8724
+    },
+    "tiny": {
+      "bytes": 393,
+      "ready_ms": 0.0534,
+      "total_ms": 37.7861
+    }
+  },
+  {
+    "case": "optimize the square",
+    "tiny": {
+      "bytes": 379,
+      "ready_ms": 0.0508,
+      "total_ms": 37.3066
+    },
+    "base": {
+      "bytes": 3562,
+      "ready_ms": 57.7837,
+      "total_ms": 95.7296
+    }
+  },
+  {
+    "case": "verify floor division",
+    "base": {
+      "bytes": 3564,
+      "ready_ms": 55.5745,
+      "total_ms": 94.3734
+    },
+    "tiny": {
+      "bytes": 373,
+      "ready_ms": 0.0589,
+      "total_ms": 37.0042
+    }
+  },
+  {
+    "case": "review parity",
+    "tiny": {
+      "bytes": 383,
+      "ready_ms": 0.0527,
+      "total_ms": 36.6345
+    },
+    "base": {
+      "bytes": 3556,
+      "ready_ms": 56.5375,
+      "total_ms": 95.0427
+    }
+  },
+  {
+    "case": "fix the off-by-one bug",
+    "base": {
+      "bytes": 3565,
+      "ready_ms": 55.9603,
+      "total_ms": 93.3675
+    },
+    "tiny": {
+      "bytes": 392,
+      "ready_ms": 0.0521,
+      "total_ms": 37.724
+    }
+  },
+  {
+    "case": "implement doubling",
+    "tiny": {
+      "bytes": 393,
+      "ready_ms": 0.0537,
+      "total_ms": 38.0366
+    },
+    "base": {
+      "bytes": 3561,
+      "ready_ms": 56.7609,
+      "total_ms": 94.7366
+    }
+  },
+  {
+    "case": "optimize the square",
+    "base": {
+      "bytes": 3562,
+      "ready_ms": 56.6391,
+      "total_ms": 95.8757
+    },
+    "tiny": {
+      "bytes": 379,
+      "ready_ms": 0.0565,
+      "total_ms": 40.6247
+    }
+  },
+  {
+    "case": "verify floor division",
+    "tiny": {
+      "bytes": 373,
+      "ready_ms": 0.0667,
+      "total_ms": 38.4352
+    },
+    "base": {
+      "bytes": 3564,
+      "ready_ms": 56.7208,
+      "total_ms": 95.5017
+    }
+  },
+  {
+    "case": "review parity",
+    "base": {
+      "bytes": 3556,
+      "ready_ms": 123.7762,
+      "total_ms": 161.3976
+    },
+    "tiny": {
+      "bytes": 383,
+      "ready_ms": 0.0479,
+      "total_ms": 36.874
+    }
+  },
+  {
+    "case": "fix the off-by-one bug",
+    "tiny": {
+      "bytes": 392,
+      "ready_ms": 0.0502,
+      "total_ms": 37.9597
+    },
+    "base": {
+      "bytes": 3565,
+      "ready_ms": 58.1099,
+      "total_ms": 97.0533
+    }
+  },
+  {
+    "case": "implement doubling",
+    "base": {
+      "bytes": 3561,
+      "ready_ms": 102.0038,
+      "total_ms": 140.1924
+    },
+    "tiny": {
+      "bytes": 393,
+      "ready_ms": 0.0556,
+      "total_ms": 36.7499
+    }
+  },
+  {
+    "case": "optimize the square",
+    "tiny": {
+      "bytes": 379,
+      "ready_ms": 0.0531,
+      "total_ms": 38.0299
+    },
+    "base": {
+      "bytes": 3562,
+      "ready_ms": 58.6381,
+      "total_ms": 98.8337
+    }
+  },
+  {
+    "case": "verify floor division",
+    "base": {
+      "bytes": 3564,
+      "ready_ms": 57.4518,
+      "total_ms": 96.0984
+    },
+    "tiny": {
+      "bytes": 373,
+      "ready_ms": 0.0592,
+      "total_ms": 40.9049
+    }
+  },
+  {
+    "case": "review parity",
+    "tiny": {
+      "bytes": 383,
+      "ready_ms": 0.0512,
+      "total_ms": 38.6308
+    },
+    "base": {
+      "bytes": 3556,
+      "ready_ms": 56.9614,
+      "total_ms": 95.9988
+    }
+  },
+  {
+    "case": "fix the off-by-one bug",
+    "base": {
+      "bytes": 3565,
+      "ready_ms": 57.0875,
+      "total_ms": 95.7843
+    },
+    "tiny": {
+      "bytes": 392,
+      "ready_ms": 0.0535,
+      "total_ms": 76.5911
+    }
+  },
+  {
+    "case": "implement doubling",
+    "tiny": {
+      "bytes": 393,
+      "ready_ms": 0.0525,
+      "total_ms": 37.9946
+    },
+    "base": {
+      "bytes": 3561,
+      "ready_ms": 56.4781,
+      "total_ms": 93.4472
+    }
+  },
+  {
+    "case": "optimize the square",
+    "base": {
+      "bytes": 3562,
+      "ready_ms": 55.8279,
+      "total_ms": 93.5964
+    },
+    "tiny": {
+      "bytes": 379,
+      "ready_ms": 0.0545,
+      "total_ms": 36.9006
+    }
+  },
+  {
+    "case": "verify floor division",
+    "tiny": {
+      "bytes": 373,
+      "ready_ms": 0.0582,
+      "total_ms": 38.1245
+    },
+    "base": {
+      "bytes": 3564,
+      "ready_ms": 55.2735,
+      "total_ms": 92.7392
+    }
+  },
+  {
+    "case": "review parity",
+    "base": {
+      "bytes": 3556,
+      "ready_ms": 99.615,
+      "total_ms": 137.0457
+    },
+    "tiny": {
+      "bytes": 383,
+      "ready_ms": 0.0488,
+      "total_ms": 41.4264
+    }
+  },
+  {
+    "case": "fix the off-by-one bug",
+    "tiny": {
+      "bytes": 392,
+      "ready_ms": 0.0598,
+      "total_ms": 37.8456
+    },
+    "base": {
+      "bytes": 3565,
+      "ready_ms": 56.0082,
+      "total_ms": 92.497
+    }
+  },
+  {
+    "case": "implement doubling",
+    "base": {
+      "bytes": 3561,
+      "ready_ms": 56.5497,
+      "total_ms": 97.4438
+    },
+    "tiny": {
+      "bytes": 393,
+      "ready_ms": 0.0604,
+      "total_ms": 40.2207
+    }
+  },
+  {
+    "case": "optimize the square",
+    "tiny": {
+      "bytes": 379,
+      "ready_ms": 0.0507,
+      "total_ms": 43.0482
+    },
+    "base": {
+      "bytes": 3562,
+      "ready_ms": 66.1941,
+      "total_ms": 107.9129
+    }
+  },
+  {
+    "case": "verify floor division",
+    "base": {
+      "bytes": 3564,
+      "ready_ms": 105.5277,
+      "total_ms": 151.5791
+    },
+    "tiny": {
+      "bytes": 373,
+      "ready_ms": 0.1608,
+      "total_ms": 53.4431
+    }
+  },
+  {
+    "case": "review parity",
+    "tiny": {
+      "bytes": 383,
+      "ready_ms": 0.0532,
+      "total_ms": 41.003
+    },
+    "base": {
+      "bytes": 3556,
+      "ready_ms": 70.2054,
+      "total_ms": 112.4451
+    }
+  }
+]

@@ -1,0 +1,8 @@
+{"i": 0, "arm": "base", "seconds": 21.557, "answer": "upper", "ok": true, "rc": 0}
+{"i": 0, "arm": "tiny", "seconds": 10.56, "answer": "upper", "ok": true, "rc": 0}
+{"i": 1, "arm": "tiny", "seconds": 10.582, "answer": "/", "ok": true, "rc": 0}
+{"i": 1, "arm": "base", "seconds": 20.099, "answer": "/", "ok": true, "rc": 0}
+{"i": 2, "arm": "base", "seconds": 27.888, "answer": "max", "ok": true, "rc": 0}
+{"i": 2, "arm": "tiny", "seconds": 10.847, "answer": "max", "ok": true, "rc": 0}
+{"i": 3, "arm": "tiny", "seconds": 10.259, "answer": "No", "ok": true, "rc": 0}
+{"i": 3, "arm": "base", "seconds": 19.003, "answer": "no", "ok": true, "rc": 0}

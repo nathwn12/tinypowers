@@ -1,0 +1,25 @@
+import json,subprocess
+from pathlib import Path
+from tinypowers import route,RULES
+
+tasks=["fix failing tests","add coverage","verify output","speed up performance","audit changes",
+       "review comments","make a worktree","execute the plan","write a skill","finish the branch",
+       "what is a bug?","hello","skip tinypowers fix it","design an API","tinypowers"]
+tasks += ["tinypowers "+k for k in RULES]
+js="""
+import plugin from './index.js'
+const hooks={}
+await plugin.setup({session:{hook:(name,cb)=>{hooks[name]=cb}}})
+const tasks=JSON.parse(process.argv[1])
+console.log(JSON.stringify(tasks.map(text=>{
+  const user={role:"user",content:[{type:"text",text}]}
+  for(const h of Object.values(hooks)) h({messages:[user]})
+  if(user.content.length>2 || user.content.at(-1).text!==text) throw Error("duplicate or modified")
+  return user.content.length===2?user.content[0].text:""
+})))
+"""
+import sys
+folder=Path(sys.argv[1]) if len(sys.argv)>1 else Path("adapters/opencode")
+actual=json.loads(subprocess.check_output(["node","--input-type=module","-e",js,json.dumps(tasks)],cwd=folder))
+assert actual==[route(task) for task in tasks]
+print(len(tasks),"cross-host checks passed")

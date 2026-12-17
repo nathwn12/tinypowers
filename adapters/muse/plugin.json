@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "name": "tinypowers",
+  "displayName": "Tinypowers",
+  "version": "1.0.0",
+  "description": "Small per-prompt workflow hints",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [],
+    "commands": [],
+    "hooks": [
+      {
+        "id": "route",
+        "event": "UserPromptSubmit",
+        "command": [
+          "@PYTHON@",
+          "-I",
+          "@HOOK@"
+        ],
+        "timeoutMs": 2000
+      }
+    ],
+    "mcpServers": [],
+    "reminders": []
+  }
+}
