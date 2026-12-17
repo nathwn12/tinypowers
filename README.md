@@ -2,7 +2,7 @@
 
 A compact derivative of Jesse Vincent's MIT-licensed Superpowers v7.1.0 (522986d).
 This branch replaces the upstream plugin collection with one Python 3.9+ module.
-Use the original branch for upstream platforms and long-form reference skills.
+Use commit 522986d for upstream platforms and long-form reference skills.
 
 Run `python tinypowers.py "fix failing tests"` or pipe a task on stdin.
 Import `route(task)` in a prompt hook and append its nonempty result once.
@@ -43,7 +43,7 @@ Never allowlist an untrusted project or a directory containing private data.
 
 ## Scope
 
-The compact routes include feedback, finish, isolate, execute and skill.
+The compact routes include loop, orchestrate, feedback, finish, isolate, execute and skill.
 They provide workflow guidance, not worktree automation, independent reviewers,
 full upstream tutorials or enforcement. Hosts retain authority over checks,
 permissions, model choice and delegation. Skip the router for exact workflows
