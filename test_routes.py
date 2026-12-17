@@ -93,3 +93,9 @@ class Routing(unittest.TestCase):
                 for marker in ["first-version","changed-version"]:
                     p.write_text(original.replace("Reproduce the failure.",marker),encoding="utf8")
                     self.assertIn(marker,route("fix this bug"))
+
+    def test_negated_delegation(self):
+        self.assertIn("/debug]",route("Fix the failing test. Read only the systematic debugging skill. No file changes or delegation."))
+        for suffix in ["no delegation", "do not delegate", "no file changes or delegation", "without delegating"]:
+            self.assertIn("/debug]",route("Fix the failing test. "+suffix))
+        self.assertIn("/orchestrate]",route("delegate tests"))

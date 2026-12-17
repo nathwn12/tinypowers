@@ -2,7 +2,7 @@ import json,subprocess
 from pathlib import Path
 from tinypowers import route,RULES
 
-tasks=["fix failing tests","add coverage","verify output","speed up performance","audit changes",
+tasks=["fix failing tests, no delegation","Fix the failing test. Read only the systematic debugging skill. No file changes or delegation.","fix failing tests","add coverage","verify output","speed up performance","audit changes",
        "review comments","make a worktree","execute the plan","write a skill","finish the branch",
        "what is a bug?","hello","skip tinypowers fix it","design an API","tinypowers"]
 tasks += ["tinypowers "+k for k in RULES] + [v[1] for v in RULES.values()]

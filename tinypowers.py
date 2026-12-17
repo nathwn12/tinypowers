@@ -48,7 +48,7 @@ RULES = {
     "writing-skills"
   ],
   "review": [
-    "review|audit|critique|inspect|read[- ]only",
+    "review|audit|critique|inspect|read-only",
     "requesting-code-review"
   ],
   "debug": [
@@ -90,6 +90,7 @@ def procedure(name, full=False):
 
 MATCH = {k: re.compile(r"\b(?:" + v[0] + r")\b", re.I) for k,v in RULES.items()}
 BASE = "Respect scope, permissions, tool limits and format. Verify within budget. Use the full skill for complex cases."
+NEGATED = re.compile(r"\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\s+(?:any\s+)?(?:delegat\w*|sub-?agents?|parallel agents?|orchestrat\w*)\b|\bno\s+(?:file\s+)?(?:changes?|edits?)\s+or\s+delegation\b", re.I)
 NAMED = re.compile(r"\b(" + "|".join(BY_NAME) + r")\b", re.I)
 
 
@@ -99,6 +100,7 @@ def route(task, *, work=False):
     query = task[:8192]
     if re.search(r"\b(?:skip|disable|no|without) tinypowers\b", query, re.I):
         return ""
+    query = NEGATED.sub(" ", query)
     explicit = re.search(r"\btinypowers\s+(" + "|".join(RULES) + r")\b", query, re.I)
     named = NAMED.search(query)
     if named:

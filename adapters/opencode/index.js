@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync } from 'node:fs'
-const {base,rules}=JSON.parse(readFileSync(new URL('./routes.json',import.meta.url),'utf8'))
+const {base,rules,negated}=JSON.parse(readFileSync(new URL('./routes.json',import.meta.url),'utf8'))
 const skillsRoot=new URL(existsSync(new URL('./skills',import.meta.url))?'./skills/':'../../skills/',import.meta.url)
 const byName=new Map(Object.entries(rules).map(([mode,[,name]])=>[name,mode]))
 const named=new RegExp("\\b("+[...byName.keys()].join("|")+")\\b","i")
@@ -46,12 +46,14 @@ function readSkill(name){
   const {frontmatter,content}=extractAndStripFrontmatter(doc)
   return {id:name,name,description:frontmatter.description,path,content}
 }
+const ignored=new RegExp(negated,"gi")
 const matches=Object.entries(rules).map(([key,[pattern]])=>[key,new RegExp("\\b(?:"+pattern+")\\b","i")])
 const explicit=new RegExp("\\btinypowers\\s+("+Object.keys(rules).join("|")+")\\b","i")
 
 export function route(task){
-  const q=task.slice(0,8192).toLowerCase()
+  let q=task.slice(0,8192).toLowerCase()
   if(process.env.TINYPOWERS_OFF==="1" || /\b(skip|disable|no|without) tinypowers\b/.test(q)) return ""
+  q=q.replace(ignored," ")
   const selected=byName.get(named.exec(q)?.[1])
   if(!selected && !q.includes("tinypowers") && /^\s*(what (is|are|does)|explain|define|why is|how (do i|does))\b/.test(q) && !/\b(and|then) (fix|implement|add|build|change)\b/.test(q)) return ""
   const key=selected || explicit.exec(q)?.[1] || matches.find(([,re])=>re.test(q))?.[0] || (q.includes("tinypowers")?"act":null)
