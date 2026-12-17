@@ -1,0 +1,8 @@
+{"i": 0, "arm": "base", "seconds": 19.249, "answer": "def contains(lo,hi,x):\n    return lo <= x < hi\n", "hint_bytes": 3417, "ok": true, "rc": 0}
+{"i": 0, "arm": "tiny", "seconds": 16.434, "answer": "def contains(lo,hi,x):\n    return lo <= x < hi\n", "hint_bytes": 505, "ok": true, "rc": 0}
+{"i": 1, "arm": "tiny", "seconds": 17.013, "answer": "def mean(xs):\n    return sum(xs)/len(xs)\n", "hint_bytes": 499, "ok": true, "rc": 0}
+{"i": 1, "arm": "base", "seconds": 20.903, "answer": "def mean(xs):\n    return sum(xs)/len(xs)\n", "hint_bytes": 3417, "ok": true, "rc": 0}
+{"i": 2, "arm": "base", "seconds": 25.25, "answer": "def clamp(x):\n    return min(100, max(0, x))\n", "hint_bytes": 3417, "ok": true, "rc": 0}
+{"i": 2, "arm": "tiny", "seconds": 14.724, "answer": "def clamp(x):\n    return max(0,min(100,x))\n", "hint_bytes": 500, "ok": true, "rc": 0}
+{"i": 3, "arm": "tiny", "seconds": 20.764, "answer": "def unique(xs):\n    return list(dict.fromkeys(xs))\n", "hint_bytes": 498, "ok": true, "rc": 0}
+{"i": 3, "arm": "base", "seconds": 21.602, "answer": "def unique(xs):\n    return list(dict.fromkeys(xs))\n", "hint_bytes": 3417, "ok": true, "rc": 0}

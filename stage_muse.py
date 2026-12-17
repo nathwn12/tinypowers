@@ -12,6 +12,7 @@ manifest.mkdir(exist_ok=True)
 src = root/"adapters/muse"
 data = json.loads((src/"plugin.json").read_text())
 data["capabilities"]["hooks"][0]["command"] = [sys.executable,"-I",str(dest/"hook.py")]
+shutil.copytree(root/"skills",dest/"skills",dirs_exist_ok=True)
 shutil.copy2(root/"tinypowers.py",dest)
 shutil.copy2(src/"hook.py",dest)
 (manifest/"plugin.json").write_text(json.dumps(data,indent=2)+"\n")

@@ -31,4 +31,3 @@ for i,(code,question,want) in enumerate(cases):
         if not ok: print(r.stderr.decode('utf8','replace')[-500:],flush=True)
         (root/f"work/v2{arm}{i}.log").write_bytes(r.stderr)
         with out.open('a') as f:print(json.dumps(row),file=f)
-

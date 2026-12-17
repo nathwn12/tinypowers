@@ -6,7 +6,7 @@ class Routing(unittest.TestCase):
     def test_modes(self):
         for task, mode in [
             ("audit broken code","review"), ("fix failing tests","debug"),
-            ("make it faster","speed"), ("design a feature","plan"),
+            ("make it faster","speed"), ("design a feature","design"),
             ("add pagination","build"), ("verify output","verify"),
             ("tinypowers debug review","debug"), ("tinypowers","act")
         ]:
@@ -53,3 +53,43 @@ class Routing(unittest.TestCase):
                 self.assertIn(word,hint)
         self.assertFalse(route("what is delegation?"))
         self.assertIn("/review]",champion_hint("repeat until tests pass","review"))
+
+    def test_all_native_skills_and_reference_files(self):
+        from tinypowers import SKILLS, BY_NAME, procedure
+        import json
+        names={p.parent.name for p in SKILLS.glob("*/SKILL.md")}
+        self.assertEqual(names,set(BY_NAME))
+        self.assertEqual(len(names),17)
+        for name in names:
+            manual=procedure(name, full=True)
+            self.assertIn("name: "+name,manual)
+            self.assertIn(procedure(name),route(name))
+            self.assertIn("<!-- detailed workflow -->",manual)
+            self.assertGreater(len(manual),600)
+            self.assertLess(len(manual.encode()),20000)
+        for path in ["systematic-debugging/root-cause-tracing.md",
+                     "subagent-driven-development/scripts/task-brief",
+                     "brainstorming/scripts/server.cjs",
+                     "diagnosing-superpowers/templates/report.md"]:
+            self.assertTrue((SKILLS/path).is_file())
+        for manifest in [".muse-plugin/plugin.json","adapters/muse/plugin.json"]:
+            p=SKILLS.parent/manifest
+            if p.exists():
+                items=json.loads(p.read_text())["capabilities"]["skills"]
+                self.assertEqual({x["id"] for x in items},names)
+                for item in items:
+                    self.assertTrue((SKILLS.parent/item["path"]).is_file())
+
+    def test_live_skill_content(self):
+        from tinypowers import SKILLS
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            name="systematic-debugging"
+            p=Path(tmp)/name/"SKILL.md"
+            p.parent.mkdir()
+            original=(SKILLS/name/"SKILL.md").read_text(encoding="utf8")
+            with patch("tinypowers.SKILLS",Path(tmp)):
+                for marker in ["first-version","changed-version"]:
+                    p.write_text(original.replace("Reproduce the failure.",marker),encoding="utf8")
+                    self.assertIn(marker,route("fix this bug"))

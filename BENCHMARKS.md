@@ -1,4 +1,18 @@
-# Local performance evidence
+# Full library benchmark
+
+[Raw rows](evidence/full-library.jsonl) and [runner](benchmarks/full_library.py).
+
+On Windows, four sequential paired Ember 1.1 MAX repairs took 87.004 seconds with Superpowers 522986d and 68.935 seconds with Tinypowers, a 20.8% reduction. Both passed all four. Tinypowers finished first in each pair.
+
+Both arms received their project skill trees in disposable Git repositories. The baseline used the original Bash hook text. Tinypowers used its Python router in a fresh process with authorized small-file preview. Both were supplied to Muse alongside the task. The pre-existing user hook skips both markers. This compares the complete prompt strategies, including preview, on small known repairs. It does not isolate routing latency or establish broad quality parity. Independent checks compared ASTs and ran boundary inputs. Provisioning the workspaces was outside the timer. No billing, multi-agent, or general speed guarantee follows.
+
+To reproduce on the Windows lab machine use python benchmarks/full_library.py OUTPUT.jsonl with an unused output path, Git Bash, the clean baseline worktree, and an authenticated Muse installation. This makes eight model calls.
+
+## Historical router-only results
+
+The following runs predate restoration of the native skills and do not describe this version.
+
+### Local performance evidence
 
 Sequential Windows tests with Muse Ember 1.1 MAX, alternating arm order.
 Each live pair used fresh temporary workspaces. The baseline was 522986d

@@ -5,11 +5,13 @@ from tinypowers import route,RULES
 tasks=["fix failing tests","add coverage","verify output","speed up performance","audit changes",
        "review comments","make a worktree","execute the plan","write a skill","finish the branch",
        "what is a bug?","hello","skip tinypowers fix it","design an API","tinypowers"]
-tasks += ["tinypowers "+k for k in RULES]
+tasks += ["tinypowers "+k for k in RULES] + [v[1] for v in RULES.values()]
 js="""
 import plugin from './index.js'
 const hooks={}
-await plugin.setup({session:{hook:(name,cb)=>{hooks[name]=cb}}})
+const catalog=[]
+await plugin.setup({skill:{transform:cb=>cb({add:s=>catalog.push(s)})},session:{hook:(name,cb)=>{hooks[name]=cb}}})
+if(new Set(catalog.map(s=>s.id)).size!==17 || catalog.some(s=>!s.path||!s.description||s.content.length<500)) throw Error("incomplete catalog")
 const tasks=JSON.parse(process.argv[1])
 console.log(JSON.stringify(tasks.map(text=>{
   const user={role:"user",content:[{type:"text",text}]}

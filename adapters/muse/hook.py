@@ -1,6 +1,7 @@
 import sys, json
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent))
+here=Path(__file__).resolve().parent
+sys.path.insert(0,str(here if (here/"tinypowers.py").is_file() else here.parent.parent))
 from tinypowers import context
 data=json.load(sys.stdin)
 task=data.get("prompt","")
