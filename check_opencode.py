@@ -7,6 +7,7 @@ tasks=["fix failing tests, no delegation","Fix the failing test. Read only the s
        "what is a bug?","hello","skip tinypowers fix it","design an API","tinypowers"]
 tasks += ["tinypowers "+k for k in RULES] + [v[1] for v in RULES.values()]
 from test_routes import INTENT_CASES
+tasks += ["Fix a failing test. No other tools, files or delegation."]
 tasks += list(INTENT_CASES) + ["tinypowers checklist "+v[1] for v in RULES.values()]
 js="""
 import plugin from './index.js'

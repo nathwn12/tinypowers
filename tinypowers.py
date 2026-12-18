@@ -95,7 +95,14 @@ def procedure(name, full=False, *, level="short"):
 BASE = "Respect scope, permissions, tool limits and format. Verify within budget. Read the Quick checklist for gates and the full skill for complex cases."
 # Shared ordered intent rules. The first applicable guard or specific intent
 # wins before broad keywords. Keep patterns portable across re, JS and Go.
-NEGATED = r"\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\s+(?:any\s+)?(?:delegat\w*|sub-?agents?|parallel agents?|orchestrat\w*)\b|\bno\s+(?:file\s+)?(?:changes?|edits?)\s+or\s+delegation\b"
+# Restrict list items to constraints so a later positive directive survives.
+NEGATED = (
+    r"\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\s+"
+    r"(?:(?:any|other)\s+)?"
+    r"(?:(?:tools?|shell|files?|(?:file\s+)?(?:changes?|edits?|writes?))"
+    r"(?:\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+)){0,6}"
+    r"(?:delegat\w*|sub-?agents?|parallel agents?|orchestrat\w*)\b"
+)
 def word(pattern):
     return r"\b(?:" + pattern + r")\b"
 

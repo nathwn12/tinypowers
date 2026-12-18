@@ -11,3 +11,9 @@ The previous fork at 0a8cd39 matched 6 of the 17 targeted cases in INTENT_CASES.
 - Codex app-server skills/list returned 17 enabled names under tinypowers with no discovery errors. No Codex model or ChatGPT web session was tested.
 
 No inference about native Muse cancellation or universal routing accuracy follows from these checks.
+
+## Live paired follow-up
+
+The first live pair exposed a misroute on a negative list ending in "or delegation". Ember solved the example through native skill discovery despite the missing debug hint. Added a failing test first and fixed the shared filter. Current checks total 15 unit tests, 86 JavaScript parity cases and 82 Muse parity cases per implementation.
+
+On replay, Muse Ember 1.1 MAX and OpenCode Go HY4 Flash (standalone) each passed three live probes. Both opened systematic-debugging through their native skill tool and corrected a half-open interval, returned the first brainstorming checklist bullet without a full skill call, and answered NONE on an awareness probe. Muse logged the debug and design hints. OpenCode exports preserved all three original user messages. This is a targeted integration check, not a speed comparison.

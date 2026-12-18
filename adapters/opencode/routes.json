@@ -19,7 +19,7 @@
     "verify": "verification-before-completion",
     "act": "using-superpowers"
   },
-  "negated": "\\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\\s+(?:any\\s+)?(?:delegat\\w*|sub-?agents?|parallel agents?|orchestrat\\w*)\\b|\\bno\\s+(?:file\\s+)?(?:changes?|edits?)\\s+or\\s+delegation\\b",
+  "negated": "\\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\\s+(?:(?:any|other)\\s+)?(?:(?:tools?|shell|files?|(?:file\\s+)?(?:changes?|edits?|writes?))(?:\\s*,\\s*(?:(?:or|and)\\s+)?|\\s+(?:or|and)\\s+)){0,6}(?:delegat\\w*|sub-?agents?|parallel agents?|orchestrat\\w*)\\b",
   "intents": [
     [
       "off",

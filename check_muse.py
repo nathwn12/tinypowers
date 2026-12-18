@@ -16,9 +16,10 @@ cases += [
     "The plan document needs to be executed.", "skip tinypowers fix it",
     "There are multiple steps involved. Implement the change.",
     "Investigate several independent issues.", "Add 32 to 7.",
-    "What is a cache?", "Use worktrees", "Fix a Unicode crash in cafÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â©.py",
+    "What is a cache?", "Use worktrees", "Fix a Unicode crash in caf\u00e9.py",
 ]
 from test_routes import INTENT_CASES
+cases += ["Fix a failing test. No other tools, files or delegation."]
 cases += list(INTENT_CASES) + ["tinypowers checklist "+v[1] for v in RULES.values()]
 with tempfile.TemporaryDirectory() as tmp:
     dest = Path(tmp)/"plugin"
