@@ -7,6 +7,14 @@ description: Use when starting feature work that needs isolation from current wo
 
 Check repository, branch and dirty state. Isolate changes only when allowed. Verify the baseline and preserve pre-existing work. Remove only confirmed disposable worktrees.
 
+## Quick checklist
+
+- Detect existing isolation first (GIT_DIR vs GIT_COMMON, branch, submodule guard); never fight harness/native tools.
+- Prefer native worktree tools; use git fallback only if none, after verifying project-local dir is ignored.
+- If diverged/upstream unclear, stop and ask before resetting; preserve pre-existing/never-committed work.
+- Set up project and verify clean baseline tests before feature work; report worktree path/branch.
+- Read full manual for setup/cleanup commands and rationalizations; create/remove only when authorized; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

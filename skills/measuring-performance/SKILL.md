@@ -7,6 +7,14 @@ description: Use for speed, latency, throughput and efficiency comparisons.
 
 Measure a representative baseline, isolate the bottleneck and change one factor. Alternate run order, validate identical outputs, report regressions and separate startup from steady-state time.
 
+## Quick checklist
+
+- Define end condition before timing: time to correct result, including retries; separate setup/startup/steady-state.
+- Pin revisions, inputs, provider, effort, tools, timeouts; keep original as control.
+- Include small, representative, adversarial, and held-out cases; record warm/cold separately.
+- Alternate baseline/candidate order, monotonic clock, retain raw samples incl. timeouts; validate identical outputs.
+- Report paired wins/losses, median/total time and quality separately; narrow claims to tested env; read full manual when tail/cost claims matter; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

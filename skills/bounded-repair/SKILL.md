@@ -7,6 +7,14 @@ description: Use for repeated failures, repair loops and bounded retries.
 
 Track the failing check, hypothesis and budget. Change diagnosis on repeated failure. Reserve a final verification run. Stop on proof, missing authority or exhausted budget.
 
+## Quick checklist
+
+- Reproduce smallest failing input + passing control; record error, revision, first bad boundary.
+- State falsifiable hypothesis; change one cause only and compare failure fingerprint.
+- If fingerprint repeats, shrink reproduction or change probe; never relax acceptance criteria.
+- Reserve final verification from clean state; stop on proof, missing authority, or exhausted budget.
+- Read full manual when multi-component or budget is tight; respect host/user permissions and scope.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

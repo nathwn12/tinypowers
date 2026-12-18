@@ -7,6 +7,14 @@ description: Use when creating new skills, editing existing skills, or verifying
 
 Capture a missed trigger or bad response. Define the narrowest effective procedure. Test positive and near-miss prompts, then verify discovery in the actual host.
 
+## Quick checklist
+
+- Prerequisite: understand test-driven-development first; Iron law: NO SKILL WITHOUT A FAILING TEST FIRST.
+- Define narrow trigger ("Use when...", symptoms first, never summarize skill) from real missed-trigger/bad-response evidence.
+- RED: test positive and near-miss prompts baseline without skill; GREEN: minimal procedure; REFACTOR against rationalizations.
+- Structure by type (technique/pattern/reference), clear boundaries, tested examples/flowcharts only if needed.
+- STOP before next skill: deployment/verification in actual host; read full manual for testing types/organization; respect host/user permissions for install location.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

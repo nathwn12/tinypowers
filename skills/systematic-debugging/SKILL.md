@@ -7,6 +7,14 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 
 Reproduce the failure. Trace the first incorrect state across boundaries. Test one cause at a time. Keep a failing regression check, repair the cause and rerun adjacent checks.
 
+## Quick checklist
+
+- Iron law: NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST; complete Phase 1 before proposing fixes.
+- Reproduce reliably, trace first incorrect state across boundaries, gather evidence at each component edge.
+- Phase 2 pattern analysis: find working examples, compare differences; state single falsifiable hypothesis.
+- Phase 3 test one cause at a time; Phase 4 failing regression test first, fix cause, verify adjacent checks.
+- If 3+ fixes fail, STOP and question architecture; read full manual on red flags/no-root-cause; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

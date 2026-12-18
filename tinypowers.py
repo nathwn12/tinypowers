@@ -64,31 +64,35 @@ RULES = {
     "writing-plans"
   ],
   "build": [
-    "add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|tests?|testing|code|feature|install|configure|tdd|test.driven|rebuild",
+    r"tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\s+[\w./-]+",
     "test-driven-development"
   ],
   "verify": [
-    "verify|validate|check|confirm|prove",
+    r"(?:verify|validate|confirm|prove|check)\s+[\w./-]+",
     "verification-before-completion"
   ],
   "act": [
-    "tinypowers",
+    r"^\s*(?:please )?(?:(?:use|invoke|activate) )?tinypowers[.!]?\s*$",
     "using-superpowers"
   ]
 }
 BY_NAME = {name:mode for mode,(_,name) in RULES.items()}
 
 
-def procedure(name, full=False):
+def procedure(name, full=False, *, level="short"):
     if name not in BY_NAME:
         raise ValueError("Unknown skill")
     with (SKILLS/name/"SKILL.md").open(encoding="utf8") as stream:
-        if full:
+        if level not in ("short", "checklist", "full"):
+            raise ValueError("Unknown procedure level")
+        if level == "checklist":
+            return stream.read(2048).split("## Quick checklist\n\n",1)[1].split("\n\n",1)[0]
+        if full or level == "full":
             return stream.read()
         return stream.read(2048).split("## Tinypowers\n\n",1)[1].split("\n\n",1)[0]
 
 
-BASE = "Respect scope, permissions, tool limits and format. Verify within budget. Use the full skill for complex cases."
+BASE = "Respect scope, permissions, tool limits and format. Verify within budget. Read the Quick checklist for gates and the full skill for complex cases."
 # Shared ordered intent rules. The first applicable guard or specific intent
 # wins before broad keywords. Keep patterns portable across re, JS and Go.
 NEGATED = r"\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\s+(?:any\s+)?(?:delegat\w*|sub-?agents?|parallel agents?|orchestrat\w*)\b|\bno\s+(?:file\s+)?(?:changes?|edits?)\s+or\s+delegation\b"
@@ -103,37 +107,49 @@ INTENTS = [
     ("debug", r"^\s*(?:please )?(?:fix|debug|reproduce|troubleshoot) [^\n]{1,180}[.:!?]\s*\n"),
     ("plan", r"^\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\b[^\n]{0,170}[.:!?]\s*\n"),
     ("build", r"^\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\b[^\n]{0,160}[.:!?]\s*\n"),
-    ("named", word("|".join(BY_NAME))),
     ("explicit", r"^\s*(?:please\s+)?(?:(?:use|invoke|activate)\s+)?tinypowers\s+(?:" + "|".join(RULES) + r")\b"),
     ("none", r"^\s*(?:please\s+)?(?:translate|rephrase|paraphrase|proofread|thanks?|thank you|summari[sz]e)\b"),
     ("none", r"^\s*(?:please )?(?:write|compose|draft|make|create|give me)\b.{0,64}\b(?:poem|greeting|birthday card|song|recipe|book review|movie review|haiku|short story|cover letter)\b"),
     ("none", r"^\s*(?:please\s+)?(?:add|sum|subtract|multiply|divide)\s+(?:[-+]?\d+(?:\.\d+)?\s*(?:[+*/-]|(?:to|and|from|by)\s+[-+]?\d)|[\w-]+\s+(?:to|and|from)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)"),
-    ("question", r"^\s*(?:(?:can|could|would) you\s+)?(?:what (?:is|are|does)|explain|define|why is|how (?:do i|does))\b"),
+    ("question", r"^\s*(?:(?:can|could|would) you\s+)?(?:what (?:is|are|does|would)|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\b"),
+    ("named", word("|".join(BY_NAME))),
+    ("none", r"^\s*(?:please )?(?:make|check|add|write|update|change|create|code|feature|test|tests|testing|edit|build)[.!?]*\s*$"),
+    ("review", r"^\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\b"),
+    ("act", RULES["act"][0]),
     ("execute", word(r"(?:execute|implement|follow|carry out|run|apply) (?:the |this |our )?(?:existing |approved |saved )?plan|plan (?:document|file).{0,160}(?:execute\w*|implement\w*)")),
     ("orchestrate", word(r"(?:unrelated|independent|separate) (?:issues|investigations|failures|tasks|problems|bugs|workstreams)|(?:split|distribute).{0,80}(?:workers|agents)")),
     ("plan", word(r"(?:multiple|several|many) (?:steps|stages|phases)|multi[- ]step|implementation plan|write (?:a |the )?plan")),
     ("verify", r"^\s*(?:please\s+)?(?:confirm|verify|validate|check whether|prove)\b"),
     ("speed", word(r"(?:reduce|improve|optimi[sz]e|measure|profile).{0,48}(?:latency|performance|throughput|memory|startup|runtime)")),
-    *[(key,word(pattern)) for key,(pattern,_) in RULES.items()],
+    *[(key,word(pattern)) for key,(pattern,_) in RULES.items()
+      if key not in ("act","build","verify")],
+    ("verify", word(RULES["verify"][0])),
+    ("build", word(RULES["build"][0])),
 ]
-FOLLOWUP = word(r"(?:and|then) (?:fix|implement|add|build|change|update|write)")
+FOLLOWUP = word(r"(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review)")
 FILTER = re.compile(NEGATED,re.I)
 ACTION = re.compile(FOLLOWUP,re.I)
 MATCH = [(key,re.compile(pattern,re.I)) for key,pattern in INTENTS]
 
 
-def select(task, *, work=False):
+def select(task, *, work=False, evidence=None):
+    def record(rule, hit=""):
+        if evidence is not None:
+            evidence.update(rule=rule, matched=hit[:100])
+
     if os.getenv("TINYPOWERS_OFF") == "1" or not task.strip():
+        record("disabled-or-empty")
         return None
     q = FILTER.sub(" ",task[:8192].lower())
     for mode,pattern in MATCH:
         match = pattern.search(q)
         if not match:
             continue
+        record(mode, match[0])
         if mode in ("off","none"):
             return None
         if mode == "question":
-            if ACTION.search(q) or "tinypowers" in q:
+            if ACTION.search(q):
                 continue
             return None
         if mode == "named":
@@ -141,6 +157,7 @@ def select(task, *, work=False):
         if mode == "explicit":
             return match[0].split()[-1]
         return mode
+    record("work-default" if work else "no-match")
     return "act" if work else None
 
 
@@ -149,7 +166,8 @@ def route(task, *, work=False):
     if not mode:
         return ""
     name = RULES[mode][1]
-    return f"[tinypowers/{mode}] {name} | {procedure(name)} {BASE}"
+    level = "checklist" if task.strip().lower().startswith("tinypowers checklist ") else "short"
+    return f"[tinypowers/{mode}] {name} | {procedure(name, level=level)} {BASE}"
 
 
 def context(task, root, *, trusted=False):
@@ -193,6 +211,13 @@ def champion_hint(task, phase):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--list"]:
         print("\n".join(sorted(BY_NAME)))
+    elif sys.argv[1:2] == ["--why"]:
+        import json
+        evidence = {}
+        mode = select(" ".join(sys.argv[2:]) or sys.stdin.read(), evidence=evidence)
+        print(json.dumps(dict(mode=mode, **evidence)))
+    elif sys.argv[1:2] == ["--checklist"] and len(sys.argv)==3:
+        print(procedure(sys.argv[2], level="checklist"))
     elif sys.argv[1:2] == ["--skill"] and len(sys.argv)==3:
         print(procedure(sys.argv[2], full=True))
     else:

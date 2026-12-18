@@ -7,6 +7,14 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 
 Map requirements to acceptance checks. Identify dependencies and files. Order reversible steps, include failure cases, and stop at the plan when planning alone was requested.
 
+## Quick checklist
+
+- Scope-check: split multi-subsystem specs into separate testable plans; map files/responsibilities/interfaces first.
+- Start plan with required header and Global Constraints; order bite-sized TDD tasks with exact files, names, tests.
+- Each step: one reasonable action, exact code/test/commands and expected output; include failure cases, DRY/YAGNI.
+- Self-review: spec coverage, placeholder scan, type/name consistency; fix gaps before handoff.
+- Save only to permitted path; stop at plan if planning alone requested; read full manual for structure/handoff; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

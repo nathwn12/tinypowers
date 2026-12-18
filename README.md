@@ -8,11 +8,15 @@ Run these commands from the checkout with Python 3.9 or newer.
 
 ~~~sh
 python tinypowers.py --list
+python tinypowers.py --why "could you add pagination?"
+python tinypowers.py --checklist brainstorming
 python tinypowers.py "fix a flaky test"
 python tinypowers.py --skill systematic-debugging
 ~~~
 
 The router reads the selected SKILL.md. Say the exact skill name to select it, use a mode such as 'tinypowers debug', or say 'skip tinypowers' to bypass automatic routing. Explicit user scope, tool restrictions and output format take priority. A workflow never grants permission to spawn workers, publish or delete anything.
+
+Ordinary questions and weak matches stay quiet. For a compact gate review, say `tinypowers checklist brainstorming` or substitute another exact skill name. Muse and OpenCode v2 inject the checklist for this request only. The CLI exposes the same tiers via procedure(name, level="short" | "checklist" | "full"). The --why option reports the rule and a short excerpt locally. It does not log prompts or compute a statistical probability.
 
 ## Skill library
 
@@ -50,13 +54,19 @@ The staging script builds a native prompt hook when Go 1.22+ is installed. It us
 
 Run python stage_muse.py to copy the plugin, hook and library to ~/.config/tinypowers. This updates existing staged files. Validate the printed directory with muse plugins validate. Install that directory with muse plugins install and --scope user. For existing installations run muse plugins update tinypowers. Review the hook, then run muse plugins approve tinypowers:hook:route. Verify with muse plugins inspect tinypowers. Expect 17 skills and one prompt hook. Start a fresh session after changing the manifest.
 
+For development only, run `python stage_muse.py --dev ../tinypowers-dev` in a trusted checkout. Test its command locally before installation. Each prompt starts isolated Python against the live checkout, so router and procedure edits apply immediately. Any future change there can execute code under your account. Keep the regular staged installation for everyday use. Native catalog changes still need an update. After rule changes run `python export_routes.py` before building or publishing.
+
 ### OpenCode v2
 
 Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. The JS adapter registers all 17 manuals through skill.transform and routes from the latest user message. OpenCode caches short procedures until plugin reload. Install only one copy. Regenerate rules with python export_routes.py when changing the router.
 
+### Codex
+
+Use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Choose one. Codex discovers the manuals through their native descriptions. Ask for the named skill or its Quick checklist. No Claude startup hook is registered. A Codex installation does not install a ChatGPT web integration.
+
 ### Other hosts
 
-The inherited adapters, docs and test fixtures remain available. [Upstream instructions](docs/UPSTREAM.md) describe the original project and may refer to its packages. This fork targets Champion, Muse and OpenCode v2. Other hosts have not been certified.
+The inherited adapters, docs and test fixtures remain available. [Upstream instructions](docs/UPSTREAM.md) describe the original project and may refer to its packages. This fork targets Champion, Muse, OpenCode v2 and Codex skill discovery. Other hosts have not been certified.
 
 ## Source preview
 

@@ -7,6 +7,14 @@ description: Use when about to claim work is complete, fixed, or passing, before
 
 Choose a check that would fail if the claim were false. Run it on the final state. Inspect exit status, counts and output. Distinguish observed results from untested claims.
 
+## Quick checklist
+
+- Iron law: NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE in this message.
+- Identify falsifying command, RUN it full/fresh on final state, READ output/exit/failure counts.
+- Verify output confirms claim; if NO state actual status with evidence, if YES claim WITH evidence.
+- Distinguish observed vs untested; never claim pass from prior runs, confidence, or partial checks.
+- Read full manual for red flags/rationalizations/key patterns (e.g. revert-fix); respect host/user permissions, scope, tool limits.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

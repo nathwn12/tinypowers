@@ -24,7 +24,7 @@ const extractAndStripFrontmatter = (content) => {
       lastKey = key;
     } else if (lastKey !== null && line.trim() !== '') {
       // Continuation of a multi-line value: append rather than drop so long
-      // descriptions survive parsing. Newlines collapse to spaces — good
+      // descriptions survive parsing. Newlines collapse to spaces â€” good
       // enough for the single-line name/description fields consumed here.
       frontmatter[lastKey] = `${frontmatter[lastKey]} ${line.trim()}`.trim();
     }
@@ -49,7 +49,9 @@ const ignored=new RegExp(negated,"gi")
 const matches=intents.map(([mode,pattern])=>[mode,new RegExp(pattern,"i")])
 const action=new RegExp(followup,'i')
 const cards=new Map()
-function cardFor(name){
+function cardFor(name,task){
+  if(task.trim().toLowerCase().startsWith("tinypowers checklist "))
+    return readSkill(name).content.split("## Quick checklist\n\n")[1].split("\n\n")[0]
   if(!cards.has(name)) cards.set(name,readSkill(name).content.split("## Tinypowers\n\n")[1].split("\n\n")[0])
   return cards.get(name)
 }
@@ -59,7 +61,7 @@ function select(q){
     if(!hit) continue
     if(mode==="off" || mode==="none") return
     if(mode==="question"){
-      if(action.test(q) || q.includes("tinypowers")) continue
+      if(action.test(q)) continue
       return
     }
     if(mode==="named") return byName.get(hit[0])
@@ -73,7 +75,7 @@ export function route(task){
   const key=select(q.toLowerCase().replace(ignored," "))
   if(!key) return ""
   const name=names[key]
-  return "[tinypowers/"+key+"] "+name+" | "+cardFor(name)+" "+base
+  return "[tinypowers/"+key+"] "+name+" | "+cardFor(name,q)+" "+base
 }
 
 export function inject(event){
@@ -87,6 +89,8 @@ export function inject(event){
 }
 
 export default {id:"tinypowers",async setup(ctx){
+  // Legacy loaders also inspect the default export. V1 uses the named plugin.
+  if(typeof ctx?.skill?.transform!=="function" || typeof ctx?.session?.hook!=="function") return
   cards.clear()
   const catalog=[]
   for(const name of byName.keys()){
@@ -99,5 +103,23 @@ export default {id:"tinypowers",async setup(ctx){
       catch(error){ console.error("Tinypowers rejected",skill.id,error.message) }
     }
   })
-  for(const name of ["context","generate"]) await ctx.session.hook(name,inject)
+  const children=new Map()
+  async function onPrompt(event){
+    const sessionID=event.sessionID
+    if(event.parentID) return
+    if(sessionID && typeof ctx.session.get==="function"){
+      if(!children.has(sessionID)){
+        // Never restart a controller workflow in an unclassified worker.
+        let record
+        try { record=await ctx.session.get({sessionID}) } catch { return }
+        const session=record?.data ?? record
+        if(record?.error || session?.id!==sessionID) return
+        if(children.size>=256) children.delete(children.keys().next().value)
+        children.set(sessionID,Boolean(session.parentID))
+      }
+      if(children.get(sessionID)) return
+    }
+    inject(event)
+  }
+  for(const name of ["context","compaction","generate"]) await ctx.session.hook(name,onPrompt)
 }}

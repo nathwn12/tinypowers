@@ -7,6 +7,14 @@ description: Use when receiving code review feedback, before implementing sugges
 
 Reproduce each objection against the current implementation. Fix valid findings with regression checks. Explain disputed findings with evidence and identify unresolved risk.
 
+## Quick checklist
+
+- READ fully, UNDERSTAND/restate, VERIFY against codebase before implementing anything.
+- EVALUATE each item technically for this codebase; ask when unclear - STOP, do not implement yet.
+- Check external reviewer suggestions with partner first; run YAGNI check for "professional" extras.
+- Implement one valid item at a time, test each; push back with evidence when unsound.
+- RESPOND technically, no performative agreement; acknowledge correct fixes plainly; read full manual for GitHub threads/disputes; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

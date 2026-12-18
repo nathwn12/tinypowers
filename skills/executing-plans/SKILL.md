@@ -7,6 +7,14 @@ description: Use when executing an implementation plan in the current session as
 
 Check the plan against current files. Execute ready steps in dependency order. Verify each acceptance check, revise on evidence, and reconcile the final diff with the plan.
 
+## Quick checklist
+
+- Never start on main/master without explicit partner say-so; create branch/worktree first if required.
+- Re-read plan task, dependencies, files and acceptance checks against current code before acting.
+- Execute in order, one task at a time; prove each step with watched fail-then-pass test where applicable.
+- Log ledger/blockers, rule on evidence not stalls; stop only for destructive/security/out-of-scope/broken-plan gates.
+- Read full manual when setup, review package, final whole-branch review or finish steps apply; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

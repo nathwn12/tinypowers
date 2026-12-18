@@ -7,6 +7,14 @@ description: Use when executing implementation plans with independent tasks in t
 
 Check delegation permission. Give each worker an isolated task, dependencies and acceptance checks. Verify requirements before quality, retry only failed work, then integrate and retest.
 
+## Quick checklist
+
+- Never on main/master without explicit partner say-so; set up plan workspace/ledger, record BASE before dispatch.
+- One fresh implementer per task only if delegation authorized; never parallel implementers, never nested dispatch.
+- Brief self-contained: exact task, interfaces, test cases, acceptance; spec + quality review after each task.
+- Generate review package from recorded BASE (never HEAD~1); fix loop on evidence, append ledger, mark todo.
+- Read full manual for model/review/final-review steps; stop only on destructive/security/outside-worktree/broken-plan; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

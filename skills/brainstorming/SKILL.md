@@ -7,6 +7,14 @@ description: Use to explore product goals, creative options and design tradeoffs
 
 Identify the user outcome and constraints. Compare feasible designs. For reversible details choose a default. Resolve consequential ambiguity before building.
 
+## Quick checklist
+
+- Look before asking: check request, code, docs; ask only questions that change what gets built.
+- Lay out approaches in their own message; state defaults aloud, never silently fill them in.
+- Play back understanding, size the work, and get approval of approach/design before building.
+- Write approved design doc only as approved; then hand off to planning, do not implement early.
+- Read full manual when scope is non-trivial, visual help may aid, or work grows mid-task; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

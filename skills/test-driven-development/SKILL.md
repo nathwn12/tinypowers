@@ -7,6 +7,14 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 Define observable behavior. Run a minimal test and confirm it fails for the intended reason. Implement the smallest passing change, refactor and rerun affected tests.
 
+## Quick checklist
+
+- Iron law: NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST; exceptions only with partner approval (prototype/generated/config).
+- RED: write one minimal test for observable behavior; Verify RED - watch it fail for intended reason, never skip.
+- GREEN: write simplest code to pass; Verify GREEN - watch it pass and other tests still pass.
+- REFACTOR only after green; keep tests passing, assert real behavior not mocks.
+- Read full manual when stuck, rationalizing, or test design is hard; respect host/user scope and permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

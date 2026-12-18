@@ -7,6 +7,14 @@ description: Use when completing tasks, implementing major features, or before m
 
 Inspect the actual change against requirements. Trace callers and test boundaries. Report reproducible defects with locations, impact and missing evidence. Respect read-only scope.
 
+## Quick checklist
+
+- Request after major feature/before merge (also when stuck, pre-refactor baseline, complex bug fix).
+- Get exact BASE and HEAD SHAs (merge-base), inspect actual diff, not session history.
+- Give reviewer crafted context: requirements, files, tests, known risks; keep scope read-only.
+- Trace callers/boundaries; report reproducible defects with location, impact, evidence.
+- Never dispatch without delegation permission; read full manual for rationalizations/red flags; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

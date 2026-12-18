@@ -1,3 +1,9 @@
+# Tinypowers for OpenCode
+
+For OpenCode v2 follow [the Tinypowers installation guide](../README.md#opencode-v2). Use one installation. The root default export and the standalone v2 adapter use the same router. The legacy named export retains the upstream V1 bootstrap.
+
+The following archived instructions describe the original Superpowers package only.
+
 # Installing Superpowers for OpenCode
 
 ## Prerequisites

@@ -2,7 +2,44 @@ import unittest
 from unittest.mock import patch
 from tinypowers import route
 
+INTENT_CASES = {'you aware you have tinypowers?': None,
+    'Would there be any way to make it easier to use? You may recon/check the source code.': None,
+    'Do you have tinypowers?': None,
+    'What is systematic-debugging?': None,
+    'What does tinypowers do?': None,
+    'How can we make testing faster?': None,
+    'add': None,
+    'check': None,
+    'make': None,
+    'the tinypowers library': None,
+    'please use tinypowers debug': 'debug',
+    'Please invoke tinypowers build': 'build',
+    'Explain the bug then fix it': 'debug',
+    'Can you add pagination?': 'build',
+    'Check the source code': 'review',
+    'check output': 'verify',
+    'tinypowers checklist brainstorming': 'design'}
+
 class Routing(unittest.TestCase):
+    def test_intent_evidence(self):
+        from tinypowers import select
+        for task, expected in INTENT_CASES.items():
+            evidence = {}
+            self.assertEqual(select(task,evidence=evidence),expected,task)
+            self.assertTrue(evidence["rule"])
+            if not expected:
+                self.assertFalse(route(task,work=True) if evidence["rule"]!="no-match" else route(task))
+
+    def test_checklists(self):
+        from tinypowers import BY_NAME, procedure
+        for name in BY_NAME:
+            card = procedure(name,level="checklist")
+            self.assertTrue(150 < len(card) <= 800, name)
+            self.assertIn(card,route("tinypowers checklist "+name))
+            self.assertNotIn(card,route(name))
+            self.assertIn(card,procedure(name,full=True))
+
+
     def test_modes(self):
         for task, mode in [
             ("audit broken code","review"), ("fix failing tests","debug"),

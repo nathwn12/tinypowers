@@ -42,7 +42,7 @@ func (r *rules) selectMode(query string) string {
 		case "off", "none":
 			return ""
 		case "question":
-			if strings.Contains(q, "tinypowers") || regexp.MustCompile(r.Followup).MatchString(q) {
+			if regexp.MustCompile(r.Followup).MatchString(q) {
 				continue
 			}
 			return ""
@@ -54,12 +54,17 @@ func (r *rules) selectMode(query string) string {
 			}
 			return ""
 		case "explicit":
-			return strings.Fields(hit)[1]
+			fields := strings.Fields(hit)
+			return fields[len(fields)-1]
 		default:
 			return key
 		}
 	}
 	return ""
+}
+
+func respond(hint string) {
+	json.NewEncoder(os.Stdout).Encode(map[string]any{"hookSpecificOutput": map[string]string{"hookEventName": "UserPromptSubmit", "additionalContext": hint}})
 }
 
 func main() {
@@ -91,11 +96,23 @@ func main() {
 	var input struct{ Prompt string }
 	_ = json.Unmarshal(raw, &input)
 	hint := ""
-	if mode := r.selectMode(input.Prompt); mode != "" {
+	// Launcher constraints remain visible to the model, outside the assignment.
+	header, body, multiline := strings.Cut(input.Prompt, "\n")
+	worker := multiline && strings.HasPrefix(header, "You are a single Muse worker managed by ") &&
+		strings.HasSuffix(strings.TrimSpace(header), "Report evidence and limitations.")
+	if worker {
+		input.Prompt = body
+	}
+	mode := r.selectMode(input.Prompt)
+	if worker && (mode == "orchestrate" || mode == "workers") {
+		mode = ""
+	}
+	if mode != "" {
 		name := r.Names[mode]
 		f, err := os.Open(filepath.Join(dir, "skills", name, "SKILL.md"))
 		if err != nil {
-			panic(err)
+			respond("")
+			return
 		}
 		defer f.Close()
 		data, err := io.ReadAll(io.LimitReader(f, 2048))
@@ -104,10 +121,14 @@ func main() {
 		}
 		_, body, ok := strings.Cut(strings.ReplaceAll(string(data), "\r\n", "\n"), "## Tinypowers\n\n")
 		if !ok {
-			panic("missing procedure")
+			respond("")
+			return
+		}
+		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(input.Prompt)), "tinypowers checklist ") {
+			_, body, _ = strings.Cut(body, "## Quick checklist\n\n")
 		}
 		card, _, _ := strings.Cut(body, "\n\n")
 		hint = fmt.Sprintf("[tinypowers/%s] %s | %s %s", mode, name, card, r.Base)
 	}
-	json.NewEncoder(os.Stdout).Encode(map[string]any{"hookSpecificOutput": map[string]string{"hookEventName": "UserPromptSubmit", "additionalContext": hint}})
+	respond(hint)
 }

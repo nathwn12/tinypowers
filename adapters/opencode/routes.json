@@ -1,5 +1,5 @@
 {
-  "base": "Respect scope, permissions, tool limits and format. Verify within budget. Use the full skill for complex cases.",
+  "base": "Respect scope, permissions, tool limits and format. Verify within budget. Read the Quick checklist for gates and the full skill for complex cases.",
   "names": {
     "diagnose": "diagnosing-superpowers",
     "design": "brainstorming",
@@ -46,10 +46,6 @@
       "^\\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\\b[^\\n]{0,160}[.:!?]\\s*\\n"
     ],
     [
-      "named",
-      "\\b(?:diagnosing-superpowers|brainstorming|subagent-driven-development|receiving-code-review|finishing-a-development-branch|bounded-repair|dispatching-parallel-agents|using-git-worktrees|executing-plans|writing-skills|requesting-code-review|systematic-debugging|measuring-performance|writing-plans|test-driven-development|verification-before-completion|using-superpowers)\\b"
-    ],
-    [
       "explicit",
       "^\\s*(?:please\\s+)?(?:(?:use|invoke|activate)\\s+)?tinypowers\\s+(?:diagnose|design|workers|feedback|finish|loop|orchestrate|isolate|execute|skill|review|debug|speed|plan|build|verify|act)\\b"
     ],
@@ -67,7 +63,23 @@
     ],
     [
       "question",
-      "^\\s*(?:(?:can|could|would) you\\s+)?(?:what (?:is|are|does)|explain|define|why is|how (?:do i|does))\\b"
+      "^\\s*(?:(?:can|could|would) you\\s+)?(?:what (?:is|are|does|would)|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\\b"
+    ],
+    [
+      "named",
+      "\\b(?:diagnosing-superpowers|brainstorming|subagent-driven-development|receiving-code-review|finishing-a-development-branch|bounded-repair|dispatching-parallel-agents|using-git-worktrees|executing-plans|writing-skills|requesting-code-review|systematic-debugging|measuring-performance|writing-plans|test-driven-development|verification-before-completion|using-superpowers)\\b"
+    ],
+    [
+      "none",
+      "^\\s*(?:please )?(?:make|check|add|write|update|change|create|code|feature|test|tests|testing|edit|build)[.!?]*\\s*$"
+    ],
+    [
+      "review",
+      "^\\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\\b"
+    ],
+    [
+      "act",
+      "^\\s*(?:please )?(?:(?:use|invoke|activate) )?tinypowers[.!]?\\s*$"
     ],
     [
       "execute",
@@ -146,17 +158,13 @@
       "\\b(?:plan|architect\\w*|specification)\\b"
     ],
     [
-      "build",
-      "\\b(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|tests?|testing|code|feature|install|configure|tdd|test.driven|rebuild)\\b"
-    ],
-    [
       "verify",
-      "\\b(?:verify|validate|check|confirm|prove)\\b"
+      "\\b(?:(?:verify|validate|confirm|prove|check)\\s+[\\w./-]+)\\b"
     ],
     [
-      "act",
-      "\\b(?:tinypowers)\\b"
+      "build",
+      "\\b(?:tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\\s+[\\w./-]+)\\b"
     ]
   ],
-  "followup": "\\b(?:(?:and|then) (?:fix|implement|add|build|change|update|write))\\b"
+  "followup": "\\b(?:(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review))\\b"
 }

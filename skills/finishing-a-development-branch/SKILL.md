@@ -7,6 +7,14 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 Verify branch, base, diff and fresh suite results. Preserve unrelated work. Respect the selected delivery method and require authorization for publication or cleanup.
 
+## Quick checklist
+
+- Run full project test suite fresh; if failures, report and stop - no options menu before green.
+- Capture git status/diff, worktree/environment, and base branch while still in workspace.
+- List never-committed (porcelain) files; never delete/stash/clean them - keep and ask partner specifically.
+- Present complete options menu; execute only chosen option, verify merged/pushed result before cleanup.
+- Read full manual for merge/PR/keep/discard paths; cleanup only confirmed disposable worktrees; respect host/user permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->

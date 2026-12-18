@@ -16,8 +16,10 @@ cases += [
     "The plan document needs to be executed.", "skip tinypowers fix it",
     "There are multiple steps involved. Implement the change.",
     "Investigate several independent issues.", "Add 32 to 7.",
-    "What is a cache?", "Use worktrees", "Fix a Unicode crash in café.py",
+    "What is a cache?", "Use worktrees", "Fix a Unicode crash in cafÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â©.py",
 ]
+from test_routes import INTENT_CASES
+cases += list(INTENT_CASES) + ["tinypowers checklist "+v[1] for v in RULES.values()]
 with tempfile.TemporaryDirectory() as tmp:
     dest = Path(tmp)/"plugin"
     subprocess.run([sys.executable,root/"stage_muse.py",dest],check=True)
@@ -30,9 +32,43 @@ with tempfile.TemporaryDirectory() as tmp:
     for task in cases:
         assert run(task)==route(task),task
     assert not run("[tinypowers/debug] fix the test")
+    def check_workers():
+        for policy in ("Review only. Do not mutate anything.", "Only edit assigned files within your workspace."):
+            prefix = ("You are a single Muse worker managed by Controller. Do not delegate. "
+                      + policy + " Report evidence and limitations.\r\n")
+            for task in ["you aware you have tinypowers?", "would there be any way to make it easier? check the source code.",
+                         "please use tinypowers debug", "tinypowers checklist brainstorming", "review the code"]:
+                assert run(prefix+task)==route(task),task
+            assert not run(prefix+"delegate tests")
+            assert not run(prefix+"implement with agents")
+    check_workers()
+    manual=dest/"skills/brainstorming/SKILL.md"
+    manual.rename(manual.with_suffix(".missing"))
+    assert not run("brainstorming")
     (Path(tmp)/"demo.py").write_text("x = 731")
     assert "731" not in run("fix demo.py")
     (dest/"preview-roots.txt").write_text(tmp,encoding="utf8")
     assert "731" in run("fix demo.py")
+    manual.with_suffix(".missing").rename(manual)
+    check_workers()
     assert "731" not in run("fix ../demo.py")
     print("Verified",len(cases),"routes, duplicate suppression and preview controls using",Path(cmd[0]).name)
+
+# A separate, disposable checkout proves that edits affect the dev hook only.
+import shutil
+with tempfile.TemporaryDirectory() as tmp:
+    base=Path(tmp)
+    checkout=base/"source"
+    dev=base/"dev"
+    for directory in ("skills","adapters/muse"):
+        shutil.copytree(root/directory,checkout/directory)
+    for filename in ("stage_muse.py","tinypowers.py"):
+        shutil.copyfile(root/filename,checkout/filename)
+    subprocess.run([sys.executable,checkout/"stage_muse.py","--dev",dev],check=True)
+    cmd=json.loads((dev/".muse-plugin/plugin.json").read_text())["capabilities"]["hooks"][0]["command"]
+    assert run("fix a bug")==route("fix a bug")
+    manual=checkout/"skills/systematic-debugging/SKILL.md"
+    manual.write_bytes(manual.read_bytes().replace(b"Reproduce the failure.",b"DEV-RELOAD."))
+    assert "DEV-RELOAD." in run("fix a bug")
+    assert b"DEV-RELOAD." not in (dev/"skills/systematic-debugging/SKILL.md").read_bytes()
+    print("Live dev procedure reload passed")

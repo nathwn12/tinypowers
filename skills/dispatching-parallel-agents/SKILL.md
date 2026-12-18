@@ -7,6 +7,14 @@ description: Use when facing 2+ independent tasks that can be worked on without 
 
 Check delegation permission and map dependencies. Bound independent work, isolate writers, verify each result, then retest the combined change. Otherwise run sequentially.
 
+## Quick checklist
+
+- Confirm 2+ truly independent domains, no shared state/sequential dependency; else run sequentially/single agent.
+- Give each agent focused prompt, isolated context, exact files/error and completion criteria; never inherit session history.
+- Dispatch in parallel only where permitted; isolate writers and bound scope/time.
+- Review each result, integrate carefully, retest combined change; verify reports against actual files/tests.
+- Read full manual for prompt structure, common mistakes, or when-not-to-use cases; respect host/user delegation permissions.
+
 Use this procedure for routine work. For complex cases follow the detailed workflow below within user and host constraints. Explicit scope, permissions, output format and tool limits always take priority.
 
 <!-- detailed workflow -->
