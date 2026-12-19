@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "tinypowers",
   "displayName": "Tinypowers",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Tinypowers workflows for design, implementation, debugging, review and verification",
   "compat": {
     "source": "native",

@@ -21,6 +21,9 @@ hook = hooks["UserPromptSubmit"][0]["hooks"][0]
 assert hook["type"] == "command"
 assert "adapters/codex/hook.py" in hook["command"], hook
 assert "adapters/codex/hook.py" in hook.get("commandWindows", ""), hook
+# Codex aliases commandWindows/command_windows to one field; declaring
+# both is a duplicate-field parse error that rejects the whole config.
+assert "command_windows" not in hook, hook
 assert "session-start" not in json.dumps(hooks)
 
 hook_script = root / "adapters/codex/hook.py"
