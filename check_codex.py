@@ -1,52 +1,36 @@
-"""Verify the Codex plugin hook routes exactly like the reference router.
+"""Verify the Codex installation follows upstream's native mechanism.
 
-The hook script is adapter-local (adapters/codex/hook.py) and reads the
-prompt from stdin, mirroring adapters/muse/hook.py. It must fail open:
-malformed input yields an empty hint with exit 0, never a crash.
+Upstream Superpowers deliberately registers no Codex hook: the source
+manifest declares an empty hooks object to suppress Codex's
+hooks/hooks.json auto-discovery, and portal packages omit hook
+declarations. Codex surfaces skills natively from their descriptions.
+Tinypowers keeps that contract; this check pins it plus skill wiring.
 """
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-from tinypowers import route
+from tinypowers import BY_NAME
 
 root = Path(__file__).resolve().parent
 manifest = json.loads((root / ".codex-plugin" / "plugin.json").read_text(encoding="utf8"))
-assert manifest["hooks"] == "./adapters/codex/hooks.json", manifest.get("hooks")
-hooks_path = root / "adapters/codex/hooks.json"
-hooks = json.loads(hooks_path.read_text(encoding="utf8"))["hooks"]
-assert set(hooks) == {"UserPromptSubmit"}, hooks.keys()
-hook = hooks["UserPromptSubmit"][0]["hooks"][0]
-assert hook["type"] == "command"
-assert "adapters/codex/hook.py" in hook["command"], hook
-assert "adapters/codex/hook.py" in hook.get("commandWindows", ""), hook
-# Codex aliases commandWindows/command_windows to one field; declaring
-# both is a duplicate-field parse error that rejects the whole config.
-assert "command_windows" not in hook, hook
-assert "session-start" not in json.dumps(hooks)
+assert manifest["hooks"] == {}, manifest.get("hooks")
+assert manifest["skills"] == "./skills/", manifest.get("skills")
 
-hook_script = root / "adapters/codex/hook.py"
+skill_dirs = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
+assert skill_dirs == set(BY_NAME), skill_dirs ^ set(BY_NAME)
+for name in sorted(skill_dirs):
+    text = (root / "skills" / name / "SKILL.md").read_text(encoding="utf8")
+    assert text.startswith("---\n"), name
+    frontmatter = text.split("---\n")[1]
+    assert f"name: {name}" in frontmatter, name
+    assert "description:" in frontmatter, name
 
-def run(payload):
-    result = subprocess.run(
-        [sys.executable, "-I", str(hook_script)], input=payload,
-        capture_output=True, timeout=10, cwd=root,
-    )
-    assert result.returncode == 0, result.stderr.decode("utf8", "replace")
-    return json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
-
-from test_routes import INTENT_CASES
-
-tasks = list(INTENT_CASES) + [
-    "fix failing tests", "delegate tests", "tinypowers checklist brainstorming",
-    "review the code", "hello", "skip tinypowers fix it",
-]
-for task in tasks:
-    actual = run(json.dumps(dict(prompt=task, cwd=str(root))).encode())
-    assert actual == route(task), task
-
-assert run(json.dumps(dict(prompt="[tinypowers/debug] fix the test")).encode()) == ""
-assert run(b"not json") == ""
-assert run(json.dumps(dict(prompt=42)).encode()) == ""
-print("Codex hook verified", len(tasks), "routes plus fail-open cases")
+# The CLI router remains available for manual use on any host.
+out = subprocess.check_output(
+    [sys.executable, str(root / "tinypowers.py"), "fix failing tests"],
+    text=True, timeout=10,
+)
+assert out.startswith("[tinypowers/debug]"), out
+print("Codex skills-only wiring verified:", len(skill_dirs), "skills, hooks suppressed per upstream")

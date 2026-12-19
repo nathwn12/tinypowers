@@ -58,11 +58,11 @@ For development only, run `python stage_muse.py --dev ../tinypowers-dev` in a tr
 
 ### OpenCode v2
 
-Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. The JS adapter registers all 17 manuals through skill.transform and routes from the latest user message. OpenCode caches short procedures until plugin reload. Install only one copy. Regenerate rules with python export_routes.py when changing the router.
+Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. Install only one copy. The adapter mirrors upstream's dual V1/V2 plugin structure: V2 registers all 17 manuals through skill.transform and routes the latest user message via session hooks; V1 registers the skills path via the config hook and routes via experimental.chat.messages.transform. Where upstream injects its bootstrap, Tinypowers injects the routed hint instead; child-session suppression and dedup follow upstream. Cards reload when cards.json changes. Regenerate rules and cards with python export_routes.py when changing the router.
 
 ### Codex
 
-Use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Choose one. The directory plugin registers adapters/codex/hook.py as a UserPromptSubmit hook, so Codex routes each prompt through the same router as Muse and OpenCode (review and trust the hook on install; `python check_codex.py` verifies parity). The skills-only copy has no hook: Codex discovers the manuals through their native descriptions, and you ask for the named skill or its Quick checklist. Portal packages built by scripts/package-codex-plugin.sh omit hook declarations and stay skills-only. No Claude startup hook is registered either way. A Codex installation does not install a ChatGPT web integration.
+Use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Choose one. Like upstream, Codex runs no hook: the manifest declares empty hooks to suppress auto-discovery of the Claude SessionStart hook, Codex surfaces the manuals through their native descriptions, and you ask for the named skill or its Quick checklist (`python check_codex.py` verifies this wiring). Portal packages built by scripts/package-codex-plugin.sh omit hook declarations and stay skills-only. A Codex installation does not install a ChatGPT web integration.
 
 ### Other hosts
 
