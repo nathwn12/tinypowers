@@ -8,7 +8,8 @@
  * hook for skills registration and experimental.chat.messages.transform for
  * hint injection.
  *
- * V2 (opencode2): loaded via default export { id, setup } by PluginSupervisor.
+ * V2 (opencode2, opencode3 native): loaded via default export { id, setup };
+ * setup registers each available domain independently and warns on partial ctxs.
  * setup() registers skills natively via ctx.skill.transform(), and injects
  * the routed hint via ctx.session.hook on `context`, `compaction`, and
  * `generate` so every request shape carries the same cached prefix.
@@ -195,11 +196,13 @@ async function setup(ctx) {
   // V1 also invokes default.setup with a ctx lacking the skill/session
   // domains; detect it and return quietly — V1 is served by the named
   // export above (upstream's contract).
-  if (!ctx || !ctx.skill || typeof ctx.skill.transform !== 'function' || !ctx.session || typeof ctx.session.hook !== 'function') {
-    return;
-  }
+  const hasSkillDomain = Boolean(ctx && ctx.skill && typeof ctx.skill.transform === 'function');
+  const hasSessionDomain = Boolean(ctx && ctx.session && typeof ctx.session.hook === 'function');
+  if (!hasSkillDomain && !hasSessionDomain) return;
+  if (!hasSkillDomain) console.error('[tinypowers] skill domain unavailable; skills not registered via setup');
+  if (!hasSessionDomain) console.error('[tinypowers] session hook domain unavailable; routed hints not injected via setup');
   cardMtime = -1; loadCards();
-  try {
+  if (hasSkillDomain) try {
     const catalog = [];
     for (const name of byName.keys()) {
       try { catalog.push(readSkill(name)); }
@@ -214,7 +217,7 @@ async function setup(ctx) {
   } catch (err) {
     console.error('[tinypowers] skill registration failed:', err);
   }
-  for (const hookName of ['context', 'compaction', 'generate']) {
+  if (hasSessionDomain) for (const hookName of ['context', 'compaction', 'generate']) {
     try {
       await ctx.session.hook(hookName, (event) => injectRoutingV2(ctx, event));
     } catch (err) {
