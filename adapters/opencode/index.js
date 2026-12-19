@@ -70,6 +70,7 @@ function readSkill(name) {
 }
 
 const ignored = new RegExp(negated, 'gi');
+const restricted = new RegExp(negated, "i");
 const matches = intents.map(([mode, pattern]) => [mode, new RegExp(pattern, 'i')]);
 const action = new RegExp(followup, 'i');
 
@@ -91,10 +92,11 @@ function cardFor(name, task) {
     : content.split('## Tinypowers\n\n')[1].split('\n\n')[0];
 }
 
-function select(q) {
+function select(q, task) {
   for (const [mode, re] of matches) {
     const hit = re.exec(q);
     if (!hit) continue;
+    if ((mode === 'orchestrate' || mode === 'workers') && restricted.test(task)) continue;
     if (mode === 'off' || mode === 'none') return;
     if (mode === 'question') {
       if (action.test(q)) continue;
@@ -108,8 +110,9 @@ function select(q) {
 
 export function route(task) {
   if (process.env.TINYPOWERS_OFF === '1') return '';
-  const q = task.slice(0, 8192);
-  const key = select(q.toLowerCase().replace(ignored, ' '));
+  if (task.length > 8192 && matches[0][1].test(task)) return '';
+  const q = task.length > 8192 ? Array.from(task.slice(0, 16384)).slice(0, 8192).join('') : task;
+  const key = select(q.toLowerCase().replace(ignored, ' '), task);
   if (!key) return '';
   const name = names[key];
   return '[tinypowers/' + key + '] ' + name + ' | ' + cardFor(name, q) + ' ' + base;
@@ -153,16 +156,16 @@ const isChildSession = async (fetchSession, sessionID) => {
 // V2: inject the routed hint into the latest user message of the event.
 async function injectRoutingV2(ctx, event) {
   try {
-    loadCards();
     if (event.parentID) return;
     if (!Array.isArray(event.messages)) return;
-    const user = [...event.messages].reverse().find((m) => m.role === 'user' && Array.isArray(m.content));
+    const user = event.messages.findLast((m) => m.role === 'user' && Array.isArray(m.content));
     if (!user) return;
     const text = user.content.filter((p) => p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
     if (!text || text.includes('[tinypowers/')) return;
-    if (typeof ctx?.session?.get === 'function' && await isChildSession((id) => ctx.session.get({ sessionID: id }), event.sessionID)) return;
     const hint = route(text);
-    if (hint) user.content.unshift({ type: 'text', text: hint });
+    if (!hint) return;
+    if (typeof ctx?.session?.get === 'function' && await isChildSession((id) => ctx.session.get({ sessionID: id }), event.sessionID)) return;
+    user.content.unshift({ type: 'text', text: hint });
   } catch (err) {
     console.error('[tinypowers] session hook failed:', err);
   }
@@ -179,13 +182,14 @@ export const SuperpowersPlugin = async ({ client } = {}) => ({
   },
   'experimental.chat.messages.transform': async (_input, output) => {
     try {
-      const user = [...output.messages].reverse().find((m) => m.info?.role === 'user' && Array.isArray(m.parts));
+      const user = output.messages.findLast((m) => m.info?.role === 'user' && Array.isArray(m.parts));
       if (!user) return;
       const text = user.parts.filter((p) => p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
       if (!text || text.includes('[tinypowers/')) return;
-      if (client?.session?.get && await isChildSession((id) => client.session.get({ path: { id } }), user.info.sessionID)) return;
       const hint = route(text);
-      if (hint) user.parts.unshift({ ...user.parts[0], type: 'text', text: hint });
+      if (!hint) return;
+      if (client?.session?.get && await isChildSession((id) => client.session.get({ path: { id } }), user.info.sessionID)) return;
+      user.parts.unshift({ ...user.parts[0], type: 'text', text: hint });
     } catch (err) {
       console.error('[tinypowers] session hook failed:', err);
     }
@@ -201,7 +205,7 @@ async function setup(ctx) {
   if (!hasSkillDomain && !hasSessionDomain) return;
   if (!hasSkillDomain) console.error('[tinypowers] skill domain unavailable; skills not registered via setup');
   if (!hasSessionDomain) console.error('[tinypowers] session hook domain unavailable; routed hints not injected via setup');
-  cardMtime = -1; loadCards();
+  cardMtime = -1;
   if (hasSkillDomain) try {
     const catalog = [];
     for (const name of byName.keys()) {
@@ -217,9 +221,10 @@ async function setup(ctx) {
   } catch (err) {
     console.error('[tinypowers] skill registration failed:', err);
   }
+  const handler = (event) => injectRoutingV2(ctx, event);
   if (hasSessionDomain) for (const hookName of ['context', 'compaction', 'generate']) {
     try {
-      await ctx.session.hook(hookName, (event) => injectRoutingV2(ctx, event));
+      await ctx.session.hook(hookName, handler);
     } catch (err) {
       console.error(`[tinypowers] session hook registration failed (${hookName}):`, err);
     }

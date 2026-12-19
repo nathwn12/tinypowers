@@ -1,6 +1,6 @@
 ---
 name: measuring-performance
-description: Use for speed, latency, throughput and efficiency comparisons.
+description: Use for startup, latency, throughput, memory and token cost comparisons.
 ---
 
 ## Tinypowers

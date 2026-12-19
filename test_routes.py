@@ -2,7 +2,17 @@ import unittest
 from unittest.mock import patch
 from tinypowers import route
 
-INTENT_CASES = {'you aware you have tinypowers?': None,
+INTENT_CASES = {
+    'speed up startup': 'speed',
+    'reduce token cost': 'speed',
+    'reduce CPU usage': 'speed',
+    'reduce shipping costs': None,
+    'no subagents. solve independent issues': None,
+    'No subagents. Fix independent bugs': 'debug',
+    'Fix independent bugs without delegation': 'debug',
+    'Implement with agents. Do not delegate.': 'build',
+    'fix failing tests ' + 'x'*8200 + ' skip tinypowers': None,
+    'you aware you have tinypowers?': None,
     'Would there be any way to make it easier to use? You may recon/check the source code.': None,
     'Do you have tinypowers?': None,
     'What is systematic-debugging?': None,

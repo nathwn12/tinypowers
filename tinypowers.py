@@ -92,7 +92,7 @@ def procedure(name, full=False, *, level="short"):
         return stream.read(2048).split("## Tinypowers\n\n",1)[1].split("\n\n",1)[0]
 
 
-BASE = "Respect scope, permissions, tool limits and format. Verify within budget. Read the Quick checklist for gates and the full skill for complex cases."
+BASE = "Honor scope, permissions, tools and format. Verify. Use the checklist for gates, full skill for complex work."
 # Shared ordered intent rules. The first applicable guard or specific intent
 # wins before broad keywords. Keep patterns portable across re, JS and Go.
 # Restrict list items to constraints so a later positive directive survives.
@@ -127,6 +127,7 @@ INTENTS = [
     ("orchestrate", word(r"(?:unrelated|independent|separate) (?:issues|investigations|failures|tasks|problems|bugs|workstreams)|(?:split|distribute).{0,80}(?:workers|agents)")),
     ("plan", word(r"(?:multiple|several|many) (?:steps|stages|phases)|multi[- ]step|implementation plan|write (?:a |the )?plan")),
     ("verify", r"^\s*(?:please\s+)?(?:confirm|verify|validate|check whether|prove)\b"),
+    ("speed", word(r"speed up|(?:reduce|cut|lower|measure|profile|compare|trim).{0,40}(?:token (?:costs?|usage|count|budget)|tokens|cpu usage|prompt size|inference cost)")),
     ("speed", word(r"(?:reduce|improve|optimi[sz]e|measure|profile).{0,48}(?:latency|performance|throughput|memory|startup|runtime)")),
     *[(key,word(pattern)) for key,(pattern,_) in RULES.items()
       if key not in ("act","build","verify")],
@@ -147,10 +148,15 @@ def select(task, *, work=False, evidence=None):
     if os.getenv("TINYPOWERS_OFF") == "1" or not task.strip():
         record("disabled-or-empty")
         return None
+    if len(task)>8192 and MATCH[0][1].search(task):
+        record("off")
+        return None
     q = FILTER.sub(" ",task[:8192].lower())
     for mode,pattern in MATCH:
         match = pattern.search(q)
         if not match:
+            continue
+        if mode in ("orchestrate", "workers") and FILTER.search(task):
             continue
         record(mode, match[0])
         if mode in ("off","none"):

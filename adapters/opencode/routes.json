@@ -1,5 +1,5 @@
 {
-  "base": "Respect scope, permissions, tool limits and format. Verify within budget. Read the Quick checklist for gates and the full skill for complex cases.",
+  "base": "Honor scope, permissions, tools and format. Verify. Use the checklist for gates, full skill for complex work.",
   "names": {
     "diagnose": "diagnosing-superpowers",
     "design": "brainstorming",
@@ -96,6 +96,10 @@
     [
       "verify",
       "^\\s*(?:please\\s+)?(?:confirm|verify|validate|check whether|prove)\\b"
+    ],
+    [
+      "speed",
+      "\\b(?:speed up|(?:reduce|cut|lower|measure|profile|compare|trim).{0,40}(?:token (?:costs?|usage|count|budget)|tokens|cpu usage|prompt size|inference cost))\\b"
     ],
     [
       "speed",

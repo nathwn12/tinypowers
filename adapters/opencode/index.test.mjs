@@ -36,6 +36,29 @@ test('default export keeps V1 server factory and V2 setup entrypoints', function
   assert.equal(pluginDefault.server, SuperpowersPlugin);
 });
 
+test('root and adapter share both Tinypowers entrypoints', async () => {
+  if (!existsSync(new URL('../../adapters/opencode/index.js', import.meta.url))) return;
+  const root = await import('../../index.js');
+  assert.equal(root.SuperpowersPlugin, SuperpowersPlugin);
+  assert.equal(root.default, pluginDefault);
+});
+
+test('all V2 request shapes skip user lookups for unrouted prompts', async () => {
+  const hooks = new Map();
+  const ctx = { ...skillsInto([]), ...hooksInto(hooks) };
+  let calls = 0;
+  ctx.session.get = async () => { calls++; return { id: 'smalltalk' }; };
+  await pluginDefault.setup(ctx);
+  assert.equal(hooks.get('context'), hooks.get('generate'));
+  assert.equal(hooks.get('context'), hooks.get('compaction'));
+  for (const callback of hooks.values()) {
+    const content = [{ type: 'text', text: 'hello' }];
+    await callback({sessionID: 'smalltalk', messages: [{role: 'user', content}]});
+    assert.equal(content.length, 1);
+  }
+  assert.equal(calls, 0);
+});
+
 test('setup with full V2 ctx registers skills and session hooks', async function () {
   const captured = [];
   const hooks = new Map();
