@@ -28,6 +28,7 @@ data["capabilities"]["hooks"][0]["command"] = [sys.executable,"-I",str(dest/"hoo
 shutil.copytree(root/"skills",dest/"skills",dirs_exist_ok=True)
 shutil.copy2(root/"tinypowers.py",dest)
 shutil.copy2(src/"hook.py",dest)
+shutil.copy2(src/"cards.json",dest)
 if args.dev:
     data["capabilities"]["hooks"][0]["command"] = [sys.executable,"-I",str(src/"hook.py")]
 elif shutil.which("go") and os.environ.get("TINYPOWERS_PYTHON_ONLY")!="1":

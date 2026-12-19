@@ -1,0 +1,70 @@
+{
+  "diagnosing-superpowers": {
+    "short": "Trace the first divergence between request and actions. Separate routing, tool, and reasoning failures. Redact private evidence and reproduce before proposing a fix.",
+    "checklist": "- Intake: name session(s), turn range, expected vs actual, and observable (time, tokens, repeats, action).\n- Locate transcripts by verified absolute paths; confirm by first prompt/timestamp, list rejected candidates.\n- Cite path:line for every finding; numbers only from transcripts or commands run, never memory.\n- Stay read-only: never modify/move/delete sessions, separate diagnosis from authorized repairs; redact private evidence.\n- Read full manual when bundle/export, subagents, or away-partner questions arise; export only on request; respect host/user permissions."
+  },
+  "brainstorming": {
+    "short": "Identify the user outcome and constraints. Compare feasible designs. For reversible details choose a default. Resolve consequential ambiguity before building.",
+    "checklist": "- Look before asking: check request, code, docs; ask only questions that change what gets built.\n- Lay out approaches in their own message; state defaults aloud, never silently fill them in.\n- Play back understanding, size the work, and get approval of approach/design before building.\n- Write approved design doc only as approved; then hand off to planning, do not implement early.\n- Read full manual when scope is non-trivial, visual help may aid, or work grows mid-task; respect host/user permissions."
+  },
+  "subagent-driven-development": {
+    "short": "Check delegation permission. Give each worker an isolated task, dependencies and acceptance checks. Verify requirements before quality, retry only failed work, then integrate and retest.",
+    "checklist": "- Never on main/master without explicit partner say-so; set up plan workspace/ledger, record BASE before dispatch.\n- One fresh implementer per task only if delegation authorized; never parallel implementers, never nested dispatch.\n- Brief self-contained: exact task, interfaces, test cases, acceptance; spec + quality review after each task.\n- Generate review package from recorded BASE (never HEAD~1); fix loop on evidence, append ledger, mark todo.\n- Read full manual for model/review/final-review steps; stop only on destructive/security/outside-worktree/broken-plan; respect host/user permissions."
+  },
+  "receiving-code-review": {
+    "short": "Reproduce each objection against the current implementation. Fix valid findings with regression checks. Explain disputed findings with evidence and identify unresolved risk.",
+    "checklist": "- READ fully, UNDERSTAND/restate, VERIFY against codebase before implementing anything.\n- EVALUATE each item technically for this codebase; ask when unclear - STOP, do not implement yet.\n- Check external reviewer suggestions with partner first; run YAGNI check for \"professional\" extras.\n- Implement one valid item at a time, test each; push back with evidence when unsound.\n- RESPOND technically, no performative agreement; acknowledge correct fixes plainly; read full manual for GitHub threads/disputes; respect host/user permissions."
+  },
+  "finishing-a-development-branch": {
+    "short": "Verify branch, base, diff and fresh suite results. Preserve unrelated work. Respect the selected delivery method and require authorization for publication or cleanup.",
+    "checklist": "- Run full project test suite fresh; if failures, report and stop - no options menu before green.\n- Capture git status/diff, worktree/environment, and base branch while still in workspace.\n- List never-committed (porcelain) files; never delete/stash/clean them - keep and ask partner specifically.\n- Present complete options menu; execute only chosen option, verify merged/pushed result before cleanup.\n- Read full manual for merge/PR/keep/discard paths; cleanup only confirmed disposable worktrees; respect host/user permissions."
+  },
+  "bounded-repair": {
+    "short": "Track the failing check, hypothesis and budget. Change diagnosis on repeated failure. Reserve a final verification run. Stop on proof, missing authority or exhausted budget.",
+    "checklist": "- Reproduce smallest failing input + passing control; record error, revision, first bad boundary.\n- State falsifiable hypothesis; change one cause only and compare failure fingerprint.\n- If fingerprint repeats, shrink reproduction or change probe; never relax acceptance criteria.\n- Reserve final verification from clean state; stop on proof, missing authority, or exhausted budget.\n- Read full manual when multi-component or budget is tight; respect host/user permissions and scope."
+  },
+  "dispatching-parallel-agents": {
+    "short": "Check delegation permission and map dependencies. Bound independent work, isolate writers, verify each result, then retest the combined change. Otherwise run sequentially.",
+    "checklist": "- Confirm 2+ truly independent domains, no shared state/sequential dependency; else run sequentially/single agent.\n- Give each agent focused prompt, isolated context, exact files/error and completion criteria; never inherit session history.\n- Dispatch in parallel only where permitted; isolate writers and bound scope/time.\n- Review each result, integrate carefully, retest combined change; verify reports against actual files/tests.\n- Read full manual for prompt structure, common mistakes, or when-not-to-use cases; respect host/user delegation permissions."
+  },
+  "using-git-worktrees": {
+    "short": "Check repository, branch and dirty state. Isolate changes only when allowed. Verify the baseline and preserve pre-existing work. Remove only confirmed disposable worktrees.",
+    "checklist": "- Detect existing isolation first (GIT_DIR vs GIT_COMMON, branch, submodule guard); never fight harness/native tools.\n- Prefer native worktree tools; use git fallback only if none, after verifying project-local dir is ignored.\n- If diverged/upstream unclear, stop and ask before resetting; preserve pre-existing/never-committed work.\n- Set up project and verify clean baseline tests before feature work; report worktree path/branch.\n- Read full manual for setup/cleanup commands and rationalizations; create/remove only when authorized; respect host/user permissions."
+  },
+  "executing-plans": {
+    "short": "Check the plan against current files. Execute ready steps in dependency order. Verify each acceptance check, revise on evidence, and reconcile the final diff with the plan.",
+    "checklist": "- Never start on main/master without explicit partner say-so; create branch/worktree first if required.\n- Re-read plan task, dependencies, files and acceptance checks against current code before acting.\n- Execute in order, one task at a time; prove each step with watched fail-then-pass test where applicable.\n- Log ledger/blockers, rule on evidence not stalls; stop only for destructive/security/out-of-scope/broken-plan gates.\n- Read full manual when setup, review package, final whole-branch review or finish steps apply; respect host/user permissions."
+  },
+  "writing-skills": {
+    "short": "Capture a missed trigger or bad response. Define the narrowest effective procedure. Test positive and near-miss prompts, then verify discovery in the actual host.",
+    "checklist": "- Prerequisite: understand test-driven-development first; Iron law: NO SKILL WITHOUT A FAILING TEST FIRST.\n- Define narrow trigger (\"Use when...\", symptoms first, never summarize skill) from real missed-trigger/bad-response evidence.\n- RED: test positive and near-miss prompts baseline without skill; GREEN: minimal procedure; REFACTOR against rationalizations.\n- Structure by type (technique/pattern/reference), clear boundaries, tested examples/flowcharts only if needed.\n- STOP before next skill: deployment/verification in actual host; read full manual for testing types/organization; respect host/user permissions for install location."
+  },
+  "requesting-code-review": {
+    "short": "Inspect the actual change against requirements. Trace callers and test boundaries. Report reproducible defects with locations, impact and missing evidence. Respect read-only scope.",
+    "checklist": "- Request after major feature/before merge (also when stuck, pre-refactor baseline, complex bug fix).\n- Get exact BASE and HEAD SHAs (merge-base), inspect actual diff, not session history.\n- Give reviewer crafted context: requirements, files, tests, known risks; keep scope read-only.\n- Trace callers/boundaries; report reproducible defects with location, impact, evidence.\n- Never dispatch without delegation permission; read full manual for rationalizations/red flags; respect host/user permissions."
+  },
+  "systematic-debugging": {
+    "short": "Reproduce the failure. Trace the first incorrect state across boundaries. Test one cause at a time. Keep a failing regression check, repair the cause and rerun adjacent checks.",
+    "checklist": "- Iron law: NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST; complete Phase 1 before proposing fixes.\n- Reproduce reliably, trace first incorrect state across boundaries, gather evidence at each component edge.\n- Phase 2 pattern analysis: find working examples, compare differences; state single falsifiable hypothesis.\n- Phase 3 test one cause at a time; Phase 4 failing regression test first, fix cause, verify adjacent checks.\n- If 3+ fixes fail, STOP and question architecture; read full manual on red flags/no-root-cause; respect host/user permissions."
+  },
+  "measuring-performance": {
+    "short": "Measure a representative baseline, isolate the bottleneck and change one factor. Alternate run order, validate identical outputs, report regressions and separate startup from steady-state time.",
+    "checklist": "- Define end condition before timing: time to correct result, including retries; separate setup/startup/steady-state.\n- Pin revisions, inputs, provider, effort, tools, timeouts; keep original as control.\n- Include small, representative, adversarial, and held-out cases; record warm/cold separately.\n- Alternate baseline/candidate order, monotonic clock, retain raw samples incl. timeouts; validate identical outputs.\n- Report paired wins/losses, median/total time and quality separately; narrow claims to tested env; read full manual when tail/cost claims matter; respect host/user permissions."
+  },
+  "writing-plans": {
+    "short": "Map requirements to acceptance checks. Identify dependencies and files. Order reversible steps, include failure cases, and stop at the plan when planning alone was requested.",
+    "checklist": "- Scope-check: split multi-subsystem specs into separate testable plans; map files/responsibilities/interfaces first.\n- Start plan with required header and Global Constraints; order bite-sized TDD tasks with exact files, names, tests.\n- Each step: one reasonable action, exact code/test/commands and expected output; include failure cases, DRY/YAGNI.\n- Self-review: spec coverage, placeholder scan, type/name consistency; fix gaps before handoff.\n- Save only to permitted path; stop at plan if planning alone requested; read full manual for structure/handoff; respect host/user permissions."
+  },
+  "test-driven-development": {
+    "short": "Define observable behavior. Run a minimal test and confirm it fails for the intended reason. Implement the smallest passing change, refactor and rerun affected tests.",
+    "checklist": "- Iron law: NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST; exceptions only with partner approval (prototype/generated/config).\n- RED: write one minimal test for observable behavior; Verify RED - watch it fail for intended reason, never skip.\n- GREEN: write simplest code to pass; Verify GREEN - watch it pass and other tests still pass.\n- REFACTOR only after green; keep tests passing, assert real behavior not mocks.\n- Read full manual when stuck, rationalizing, or test design is hard; respect host/user scope and permissions."
+  },
+  "verification-before-completion": {
+    "short": "Choose a check that would fail if the claim were false. Run it on the final state. Inspect exit status, counts and output. Distinguish observed results from untested claims.",
+    "checklist": "- Iron law: NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE in this message.\n- Identify falsifying command, RUN it full/fresh on final state, READ output/exit/failure counts.\n- Verify output confirms claim; if NO state actual status with evidence, if YES claim WITH evidence.\n- Distinguish observed vs untested; never claim pass from prior runs, confidence, or partial checks.\n- Read full manual for red flags/rationalizations/key patterns (e.g. revert-fix); respect host/user permissions, scope, tool limits."
+  },
+  "using-superpowers": {
+    "short": "Route by intended outcome. Follow the named skill or select the smallest relevant workflow. Use additional procedures only when needed. Confirm the requested result with fresh evidence.",
+    "checklist": "- Honor a named skill first; otherwise route by intended outcome to smallest relevant workflow.\n- Order: debug failures before implementing, explore unclear designs before planning, test changes, verify before completion.\n- Skip process overhead for ordinary questions; add procedures only when needed.\n- Delegate only if authorized; consult host mapping in references/ for tool names.\n- Read full manual when routing/priority is ambiguous or multiple skills compete; respect host/user permissions."
+  }
+}

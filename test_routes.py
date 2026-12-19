@@ -164,6 +164,23 @@ class Routing(unittest.TestCase):
         for mode,task in cases:
             self.assertIn("/"+mode+"]",route(task))
 
+    def test_generated_cards_match_procedures(self):
+        # Both adapters consume generated cards verbatim instead of
+        # re-parsing SKILL.md, so the files must match procedure() exactly.
+        from tinypowers import BY_NAME, procedure, SKILLS
+        import json
+        generated = {}
+        for adapter in ("muse", "opencode"):
+            path = SKILLS.parent / "adapters" / adapter / "cards.json"
+            self.assertTrue(path.is_file(), adapter)
+            data = json.loads(path.read_text(encoding="utf8"))
+            self.assertEqual(set(data), set(BY_NAME))
+            for name in BY_NAME:
+                self.assertEqual(data[name]["short"], procedure(name), f"{adapter}:{name}")
+                self.assertEqual(data[name]["checklist"], procedure(name, level="checklist"), f"{adapter}:{name}")
+            generated[adapter] = path.read_bytes()
+        self.assertEqual(generated["muse"], generated["opencode"])
+
     def test_mention_is_not_command(self):
         task = "I have a plan document which needs to be executed. Use read_skill on the selected Tinypowers skill."
         self.assertIn("/execute]",route(task))

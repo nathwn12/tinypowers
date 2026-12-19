@@ -3,9 +3,8 @@
   "version": "1.1.0",
   "description": "An agentic skills framework & software development methodology that works: planning, TDD, debugging, and collaboration workflows.",
   "author": {
-    "name": "Jesse Vincent",
-    "email": "jesse@fsck.com",
-    "url": "https://github.com/obra"
+    "name": "nathwn12",
+    "url": "https://github.com/nathwn12"
   },
   "homepage": "https://github.com/nathwn12/tinypowers",
   "repository": "https://github.com/nathwn12/tinypowers",
@@ -21,12 +20,12 @@
     "workflow"
   ],
   "skills": "./skills/",
-  "hooks": {},
+  "hooks": "./adapters/codex/hooks.json",
   "interface": {
     "displayName": "Tinypowers",
     "shortDescription": "Planning, TDD, and debugging",
     "longDescription": "Use Tinypowers to guide agent work through brainstorming, implementation planning, test-driven development, systematic debugging, parallel execution, code review, and finish-the-branch workflows.",
-    "developerName": "Jesse Vincent",
+    "developerName": "nathwn12",
     "category": "Developer Tools",
     "capabilities": [
       "Interactive",

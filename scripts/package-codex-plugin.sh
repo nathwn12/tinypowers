@@ -245,8 +245,9 @@ git -C "$REPO_ROOT" -c tar.umask=0022 archive --format=tar "$REF" -- \
 VERSION="$(jq -r '.version // empty' "$STAGE/.codex-plugin/plugin.json")"
 [[ -n "$VERSION" ]] || die "could not read version from .codex-plugin/plugin.json"
 
-# Omit hook declarations from portal packages while retaining the source
-# manifest's suppression of hook discovery for repository installs.
+# Omit hook declarations from portal packages. Directory installs keep the
+# source manifest's hooks entry (adapters/codex routing hook); portal
+# packages stay skills-only, so no dangling hook path ships in the archive.
 # Write into the extracted file to preserve its canonical mode.
 manifest_tmp="$WORK_DIR/plugin-manifest.json"
 jq 'del(.hooks)' "$STAGE/.codex-plugin/plugin.json" >"$manifest_tmp"

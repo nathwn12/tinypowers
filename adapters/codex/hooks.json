@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$PLUGIN_ROOT/adapters/codex/hook.py\"",
+            "commandWindows": "python \"$env:PLUGIN_ROOT/adapters/codex/hook.py\"",
+            "command_windows": "python \"$env:PLUGIN_ROOT/adapters/codex/hook.py\"",
+            "timeout": 10,
+            "statusMessage": "Tinypowers routing"
+          }
+        ]
+      }
+    ]
+  }
+}

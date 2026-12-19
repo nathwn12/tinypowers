@@ -43,14 +43,22 @@ with tempfile.TemporaryDirectory() as tmp:
             assert not run(prefix+"delegate tests")
             assert not run(prefix+"implement with agents")
     check_workers()
-    manual=dest/"skills/brainstorming/SKILL.md"
-    manual.rename(manual.with_suffix(".missing"))
+    # The compiled hook consumes the staged cards.json verbatim; without it
+    # the hook stays silent instead of inventing a hint.
+    cards=dest/"cards.json"
+    cards.rename(cards.with_suffix(".missing"))
     assert not run("brainstorming")
     (Path(tmp)/"demo.py").write_text("x = 731")
     assert "731" not in run("fix demo.py")
     (dest/"preview-roots.txt").write_text(tmp,encoding="utf8")
     assert "731" in run("fix demo.py")
-    manual.with_suffix(".missing").rename(manual)
+    cards.with_suffix(".missing").rename(cards)
+    # Preview fallback must fail open to compiled routing, not crash, when
+    # the configured interpreter cannot run.
+    broken=[cmd[0],str(Path(tmp)/"missing-python.exe")]
+    result=subprocess.run(broken,input=json.dumps(dict(prompt="fix demo.py",cwd=tmp)).encode(),cwd=tmp,timeout=4,capture_output=True)
+    assert result.returncode==0,result.stderr.decode("utf8","replace")[-500:]
+    assert json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]==route("fix demo.py")
     check_workers()
     assert "731" not in run("fix ../demo.py")
     print("Verified",len(cases),"routes, duplicate suppression and preview controls using",Path(cmd[0]).name)

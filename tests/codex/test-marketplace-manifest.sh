@@ -65,24 +65,31 @@ if support_url.scheme != "https" or not support_url.hostname:
     raise AssertionError("marketplace support URL must be an HTTPS URL")
 
 # Codex auto-discovers a plugin's hooks/hooks.json whenever the Codex manifest
-# has no `hooks` field: load_plugin_hooks falls back to a hardcoded
-# DEFAULT_HOOKS_CONFIG_FILE = "hooks/hooks.json" and registers it. That file is
-# the Claude Code SessionStart hook, it is tracked in this repo, and this
-# marketplace installs the whole repo root (source url "./"), so on Codex the
-# fallback re-registers the SessionStart hook and its install-time trust prompt.
-# Declaring an empty inline hooks object ({}) parses as an empty inline hook set
-# and suppresses the auto-discovery. An absent field, an empty array ([]), and
-# an empty inline list all collapse back to the fallback, so the value must be
-# exactly an empty object.
+# has no `hooks` field. That root file is the Claude Code SessionStart hook,
+# it is tracked in this repo, and this marketplace installs the whole repo
+# root (source url "./"), so the fallback would re-register the SessionStart
+# hook on Codex. Declaring a manifest `hooks` entry overrides the default:
+# Codex uses the manifest entries instead of hooks/hooks.json. Tinypowers
+# points it at its own UserPromptSubmit routing hook (adapters/codex), which
+# routes per prompt and never references the SessionStart bootstrap.
 hooks_config = repo_root / "hooks" / "hooks.json"
 if not hooks_config.exists():
     raise AssertionError("hooks/hooks.json must exist (Claude Code SessionStart hook)")
 
 assert_equal(
     manifest.get("hooks"),
-    {},
-    "Codex manifest must declare empty hooks {} to suppress hooks/hooks.json auto-discovery",
+    "./adapters/codex/hooks.json",
+    "Codex manifest must declare the tinypowers routing hooks to override hooks/hooks.json auto-discovery",
 )
+tinypowers_hooks = repo_root / "adapters" / "codex" / "hooks.json"
+if not tinypowers_hooks.exists():
+    raise AssertionError("adapters/codex/hooks.json must exist")
+declared = json.loads(tinypowers_hooks.read_text(encoding="utf-8"))
+events = declared.get("hooks", {})
+if set(events) != {"UserPromptSubmit"}:
+    raise AssertionError(f"tinypowers codex hooks must register only UserPromptSubmit, got {sorted(events)}")
+if "session-start" in json.dumps(declared):
+    raise AssertionError("tinypowers codex hooks must not reference the SessionStart bootstrap")
 
 print("Codex marketplace manifest looks good")
 PY

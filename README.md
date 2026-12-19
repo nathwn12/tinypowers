@@ -62,7 +62,7 @@ Use the repository root as a directory plugin or copy adapters/opencode into the
 
 ### Codex
 
-Use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Choose one. Codex discovers the manuals through their native descriptions. Ask for the named skill or its Quick checklist. No Claude startup hook is registered. A Codex installation does not install a ChatGPT web integration.
+Use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Choose one. The directory plugin registers adapters/codex/hook.py as a UserPromptSubmit hook, so Codex routes each prompt through the same router as Muse and OpenCode (review and trust the hook on install; `python check_codex.py` verifies parity). The skills-only copy has no hook: Codex discovers the manuals through their native descriptions, and you ask for the named skill or its Quick checklist. Portal packages built by scripts/package-codex-plugin.sh omit hook declarations and stay skills-only. No Claude startup hook is registered either way. A Codex installation does not install a ChatGPT web integration.
 
 ### Other hosts
 
@@ -81,6 +81,6 @@ Never allowlist an untrusted project or a directory containing private data.
 
 ## Validation
 
-Run python -m unittest test_routes, python check_muse.py and python check_opencode.py from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
+Run python -m unittest test_routes, python check_muse.py, python check_opencode.py and python check_codex.py from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
 
 Original work copyright Jesse Vincent, 2025. See [MIT license](LICENSE).
