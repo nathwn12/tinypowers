@@ -165,3 +165,45 @@ test('setup contains session hook rejection and still registers skills', async f
     assert.equal(cap.errors.join('\n').includes('session hook registration failed'), true);
   } finally { cap.restore(); }
 });
+
+test('V2 routing ignores super-agency hint parts on the same message', async function () {
+  const hooks = new Map();
+  const ctx = Object.assign({}, skillsInto([]), hooksInto(hooks));
+  await pluginDefault.setup(ctx);
+  const content = [
+    { type: 'text', text: '[Super Agency / auto] specialist verify the output and confirm the checks' },
+    { type: 'text', text: 'implement the requested feature for pagination' }
+  ];
+  await hooks.get('context')({ sessionID: 'ses_sa', messages: [{ role: 'user', content }] });
+  assert.equal(content[0].text.startsWith('[tinypowers/build]'), true);
+});
+
+test('V2 worker header strips orchestrate but keeps workflow routing', async function () {
+  const hooks = new Map();
+  const ctx = Object.assign({}, skillsInto([]), hooksInto(hooks));
+  await pluginDefault.setup(ctx);
+  const header = 'You are a single Muse worker managed by Tide. Report evidence and limitations.\n';
+  const orch = [{ type: 'text', text: header + 'delegate this work to parallel agents' }];
+  await hooks.get('context')({ sessionID: 'ses_w1', messages: [{ role: 'user', content: orch }] });
+  assert.equal(orch.length, 1);
+  const fix = [{ type: 'text', text: header + 'fix the flaky login test.' }];
+  await hooks.get('context')({ sessionID: 'ses_w2', messages: [{ role: 'user', content: fix }] });
+  assert.equal(fix[0].text.startsWith('[tinypowers/debug]'), true);
+});
+
+test('V1 routing ignores super-agency hint parts on the same message', async function () {
+  const hooks = await SuperpowersPlugin({
+    client: { session: { get: async function () { return { id: 'ses_x' }; } } }
+  });
+  const output = {
+    messages: [{
+      info: { role: 'user', sessionID: 'ses_x' },
+      parts: [
+        { type: 'text', text: '[Super Agency / auto] specialist verify the output and confirm the checks' },
+        { type: 'text', text: 'implement the requested feature for pagination' }
+      ]
+    }]
+  };
+  await hooks['experimental.chat.messages.transform']({}, output);
+  assert.equal(output.messages[0].parts[0].text.startsWith('[tinypowers/build]'), true);
+});

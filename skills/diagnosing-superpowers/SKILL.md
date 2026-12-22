@@ -23,7 +23,10 @@ Use this procedure for routine work. For complex cases follow the detailed workf
 
 ## Overview
 
-Agree on the problem and report transcript evidence. Separate repair work from session analysis.
+Pin down with your human partner what went wrong in a session, read the
+transcripts on disk, and report what happened with evidence. You report;
+you do not diagnose superpowers. Whoever triages the bundle or the issue
+decides whether superpowers changes.
 
 **Core principle:** Every finding cites `path:line`. No citation, no
 finding. Every number comes from the transcript or from a command you ran,
@@ -46,8 +49,8 @@ Create a todo per step. Steps 5–7 run only on their stated condition.
    `~/.superpowers/diagnosing-superpowers/<session-id>/`, tell your
    partner the path, and fill `templates/case.md` there, following its
    provenance rules for environment and skill observations.
-3. **Triage.** Read the region around the reported problem yourself. When authorized,
-   delegate independent dimensions. Otherwise work inline. Use the
+3. **Triage.** Read the region around the reported problem yourself. Then
+   dispatch one analyst subagent per dimension in parallel, each given the
    case file path, `prompts/analyst-common.md`, and one dimension file from
    `prompts/`: `skill-timeline.md`,
    `plan-adherence.md`, `repeated-work.md`, `stumbles.md`,
@@ -85,7 +88,7 @@ Create a todo per step. Steps 5–7 run only on their stated condition.
 
 ## Quick reference
 
-Cover all seven dimensions. This table says which region to read
+All seven analysts always run. This table says which region to read
 yourself in step 3 and which findings to lead with in the verdict.
 
 | Complaint | Read first, lead with |
@@ -124,4 +127,11 @@ yourself in step 3 and which findings to lead with in the verdict.
 
 ## Red Flags
 
-Stop if you lack scope, consent for export, or a source for a number. Preserve the original session and separate observations from speculation.
+| Thought | Reality |
+|---------|---------|
+| "The problem is obvious, skip intake" | The problem statement scopes everything. Ask. |
+| "They're away, so I'll reconstruct the statement" | You cannot reconstruct what they wanted. Write the questions and stop. |
+| "I'll sweep everything now and ask at the end" | An unscoped sweep spends their budget on the wrong question. Ask first. |
+| "They want a bug report, so I'll build the bundle now" | The bundle is their session data, packaged. Build it only when they ask for it. |
+| "Small, targeted edit, no restructuring needed" | Not your call, however small. Report the evidence; the triager decides. |
+| "The price per token is well known" | Numbers you did not compute from the transcript are invented. Cite or drop. |

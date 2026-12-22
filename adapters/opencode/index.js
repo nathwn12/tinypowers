@@ -73,6 +73,7 @@ const ignored = new RegExp(negated, 'gi');
 const restricted = new RegExp(negated, "i");
 const matches = intents.map(([mode, pattern]) => [mode, new RegExp(pattern, 'i')]);
 const action = new RegExp(followup, 'i');
+const SUPER_AGENCY_MARKER = '[Super Agency / auto]';
 
 const cardsPath = new URL('./cards.json', import.meta.url);
 let cardData = null, cardMtime = -1;
@@ -92,11 +93,11 @@ function cardFor(name, task) {
     : content.split('## Tinypowers\n\n')[1].split('\n\n')[0];
 }
 
-function select(q, task) {
+function select(q, task, worker = false) {
   for (const [mode, re] of matches) {
     const hit = re.exec(q);
     if (!hit) continue;
-    if ((mode === 'orchestrate' || mode === 'workers') && restricted.test(task)) continue;
+    if ((mode === 'orchestrate' || mode === 'workers') && (worker || restricted.test(task))) continue;
     if (mode === 'off' || mode === 'none') return;
     if (mode === 'question') {
       if (action.test(q)) continue;
@@ -111,8 +112,21 @@ function select(q, task) {
 export function route(task) {
   if (process.env.TINYPOWERS_OFF === '1') return '';
   if (task.length > 8192 && matches[0][1].test(task)) return '';
-  const q = task.length > 8192 ? Array.from(task.slice(0, 16384)).slice(0, 8192).join('') : task;
-  const key = select(q.toLowerCase().replace(ignored, ' '), task);
+  // Core strip (parity with tinypowers.py select): sibling hint lines
+  // and worker launcher headers never steer routing, even when a
+  // caller passes one joined string instead of separate parts.
+  let body = task.split('\n').filter((ln) => !ln.startsWith(SUPER_AGENCY_MARKER)).join('\n');
+  let worker = false;
+  const nl = body.indexOf('\n');
+  if (nl > 0) {
+    const header = body.slice(0, nl);
+    if (header.startsWith('You are a single Muse worker managed by ') && header.trimEnd().endsWith('Report evidence and limitations.')) {
+      worker = true;
+      body = body.slice(nl + 1);
+    }
+  }
+  const q = body.length > 8192 ? Array.from(body.slice(0, 16384)).slice(0, 8192).join('') : body;
+  const key = select(q.toLowerCase().replace(ignored, ' '), body, worker);
   if (!key) return '';
   const name = names[key];
   return '[tinypowers/' + key + '] ' + name + ' | ' + cardFor(name, q) + ' ' + base;
@@ -153,6 +167,31 @@ const isChildSession = async (fetchSession, sessionID) => {
   return isChild;
 };
 
+// Routing input excludes sibling-plugin hint parts. Super-agency
+// unshifts its hint as a separate text part on the same user message;
+// routing on that text flips modes (e.g. build -> verify). Worker
+// headers get the same strip + orchestrate suppression as the Muse
+// hook (adapters/muse/hook.py) so catch-all sessions stay fail-open.
+function routingInput(parts) {
+  const texts = parts
+    .filter((p) => p.type === 'text' && typeof p.text === 'string')
+    .filter((p) => !p.text.startsWith(SUPER_AGENCY_MARKER) && !p.text.startsWith('[tinypowers/'))
+    .map((p) => p.text);
+  let text = texts.join('\n');
+  let worker = false;
+  const nl = text.indexOf('\n');
+  if (nl > 0) {
+    const header = text.slice(0, nl);
+    if (header.startsWith('You are a single Muse worker managed by ') && header.trimEnd().endsWith('Report evidence and limitations.')) {
+      worker = true;
+      text = text.slice(nl + 1);
+    }
+  }
+  return { text, worker };
+}
+const workerSuppressed = (hint, worker) =>
+  worker && (hint.startsWith('[tinypowers/orchestrate]') || hint.startsWith('[tinypowers/workers]'));
+
 // V2: inject the routed hint into the latest user message of the event.
 async function injectRoutingV2(ctx, event) {
   try {
@@ -160,10 +199,12 @@ async function injectRoutingV2(ctx, event) {
     if (!Array.isArray(event.messages)) return;
     const user = event.messages.findLast((m) => m.role === 'user' && Array.isArray(m.content));
     if (!user) return;
-    const text = user.content.filter((p) => p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
-    if (!text || text.includes('[tinypowers/')) return;
+    const raw = user.content.filter((p) => p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
+    if (!raw || raw.includes('[tinypowers/')) return;
+    const { text, worker } = routingInput(user.content);
+    if (!text) return;
     const hint = route(text);
-    if (!hint) return;
+    if (!hint || workerSuppressed(hint, worker)) return;
     if (typeof ctx?.session?.get === 'function' && await isChildSession((id) => ctx.session.get({ sessionID: id }), event.sessionID)) return;
     user.content.unshift({ type: 'text', text: hint });
   } catch (err) {
@@ -184,10 +225,12 @@ export const SuperpowersPlugin = async ({ client } = {}) => ({
     try {
       const user = output.messages.findLast((m) => m.info?.role === 'user' && Array.isArray(m.parts));
       if (!user) return;
-      const text = user.parts.filter((p) => p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
-      if (!text || text.includes('[tinypowers/')) return;
+      const raw = user.parts.filter((p) => p.type === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n');
+      if (!raw || raw.includes('[tinypowers/')) return;
+      const { text, worker } = routingInput(user.parts);
+      if (!text) return;
       const hint = route(text);
-      if (!hint) return;
+      if (!hint || workerSuppressed(hint, worker)) return;
       if (client?.session?.get && await isChildSession((id) => client.session.get({ path: { id } }), user.info.sessionID)) return;
       user.parts.unshift({ ...user.parts[0], type: 'text', text: hint });
     } catch (err) {

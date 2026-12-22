@@ -1,0 +1,174 @@
+{
+  "base": "Honor scope, permissions, tools and format. Verify. Use the checklist for gates, full skill for complex work.",
+  "names": {
+    "diagnose": "diagnosing-superpowers",
+    "design": "brainstorming",
+    "workers": "subagent-driven-development",
+    "feedback": "receiving-code-review",
+    "finish": "finishing-a-development-branch",
+    "loop": "bounded-repair",
+    "orchestrate": "dispatching-parallel-agents",
+    "isolate": "using-git-worktrees",
+    "execute": "executing-plans",
+    "skill": "writing-skills",
+    "review": "requesting-code-review",
+    "debug": "systematic-debugging",
+    "speed": "measuring-performance",
+    "plan": "writing-plans",
+    "build": "test-driven-development",
+    "verify": "verification-before-completion",
+    "act": "using-superpowers"
+  },
+  "negated": "\\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\\s+(?:(?:any|other)\\s+)?(?:(?:tools?|shell|files?|(?:file\\s+)?(?:changes?|edits?|writes?))(?:\\s*,\\s*(?:(?:or|and)\\s+)?|\\s+(?:or|and)\\s+)){0,6}(?:delegat\\w*|sub-?agents?|parallel agents?|orchestrat\\w*)\\b",
+  "intents": [
+    [
+      "off",
+      "\\b(?:(?:skip|disable|no|without) tinypowers)\\b"
+    ],
+    [
+      "review",
+      "^\\s*(?:please )?(?:review|audit|inspect) [^\\n]{1,180}[.:!?]\\s*\\n"
+    ],
+    [
+      "verify",
+      "^\\s*(?:please )?(?:verify|validate|confirm) [^\\n]{1,180}[.:!?]\\s*\\n"
+    ],
+    [
+      "debug",
+      "^\\s*(?:please )?(?:fix|debug|reproduce|troubleshoot) [^\\n]{1,180}[.:!?]\\s*\\n"
+    ],
+    [
+      "plan",
+      "^\\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\\b[^\\n]{0,170}[.:!?]\\s*\\n"
+    ],
+    [
+      "build",
+      "^\\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\\b[^\\n]{0,160}[.:!?]\\s*\\n"
+    ],
+    [
+      "explicit",
+      "^\\s*(?:please\\s+)?(?:(?:use|invoke|activate)\\s+)?tinypowers\\s+(?:diagnose|design|workers|feedback|finish|loop|orchestrate|isolate|execute|skill|review|debug|speed|plan|build|verify|act)\\b"
+    ],
+    [
+      "none",
+      "^\\s*(?:please\\s+)?(?:translate|rephrase|paraphrase|proofread|thanks?|thank you|summari[sz]e)\\b"
+    ],
+    [
+      "none",
+      "^\\s*(?:please )?(?:write|compose|draft|make|create|give me)\\b.{0,64}\\b(?:poem|greeting|birthday card|song|recipe|book review|movie review|haiku|short story|cover letter)\\b"
+    ],
+    [
+      "none",
+      "^\\s*(?:please\\s+)?(?:add|sum|subtract|multiply|divide)\\s+(?:[-+]?\\d+(?:\\.\\d+)?\\s*(?:[+*/-]|(?:to|and|from|by)\\s+[-+]?\\d)|[\\w-]+\\s+(?:to|and|from)\\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\\b)"
+    ],
+    [
+      "question",
+      "^\\s*(?:(?:can|could|would) you\\s+)?(?:what (?:is|are|does|would)|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\\b"
+    ],
+    [
+      "named",
+      "\\b(?:diagnosing-superpowers|brainstorming|subagent-driven-development|receiving-code-review|finishing-a-development-branch|bounded-repair|dispatching-parallel-agents|using-git-worktrees|executing-plans|writing-skills|requesting-code-review|systematic-debugging|measuring-performance|writing-plans|test-driven-development|verification-before-completion|using-superpowers)\\b"
+    ],
+    [
+      "none",
+      "^\\s*(?:please )?(?:make|check|add|write|update|change|create|code|feature|test|tests|testing|edit|build)[.!?]*\\s*$"
+    ],
+    [
+      "review",
+      "^\\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\\b"
+    ],
+    [
+      "act",
+      "^\\s*(?:please )?(?:(?:use|invoke|activate) )?tinypowers[.!]?\\s*$"
+    ],
+    [
+      "execute",
+      "\\b(?:(?:execute|implement|follow|carry out|run|apply) (?:the |this |our )?(?:existing |approved |saved )?plan|plan (?:document|file).{0,160}(?:execute\\w*|implement\\w*))\\b"
+    ],
+    [
+      "orchestrate",
+      "\\b(?:(?:unrelated|independent|separate) (?:issues|investigations|failures|tasks|problems|bugs|workstreams)|(?:split|distribute).{0,80}(?:workers|agents))\\b"
+    ],
+    [
+      "plan",
+      "\\b(?:(?:multiple|several|many) (?:steps|stages|phases)|multi[- ]step|implementation plan|write (?:a |the )?plan)\\b"
+    ],
+    [
+      "verify",
+      "^\\s*(?:please\\s+)?(?:confirm|verify|validate|check whether|prove)\\b"
+    ],
+    [
+      "speed",
+      "\\b(?:speed up|(?:reduce|cut|lower|measure|profile|compare|trim).{0,40}(?:token (?:costs?|usage|count|budget)|tokens|cpu usage|prompt size|inference cost))\\b"
+    ],
+    [
+      "speed",
+      "\\b(?:(?:reduce|improve|optimi[sz]e|measure|profile).{0,48}(?:latency|performance|throughput|memory|startup|runtime))\\b"
+    ],
+    [
+      "diagnose",
+      "\\b(?:diagnose (?:tinypowers|superpowers)|missed skill|skill routing|session went wrong)\\b"
+    ],
+    [
+      "design",
+      "\\b(?:brainstorm\\w*|design|explore options|ideate)\\b"
+    ],
+    [
+      "workers",
+      "\\b(?:subagent.driven|implement with agents|agent.driven development)\\b"
+    ],
+    [
+      "feedback",
+      "\\b(?:review feedback|review comments?|address (?:the )?review|respond to review)\\b"
+    ],
+    [
+      "finish",
+      "\\b(?:finish (?:the )?branch|merge (?:the )?branch|open (?:a )?pr|pull request creation|prepare (?:a )?release)\\b"
+    ],
+    [
+      "loop",
+      "\\b(?:retry loop|repair loop|iterate until|repeat until|keep trying|same failure|failed twice|stuck in a loop|repeated failures?)\\b"
+    ],
+    [
+      "orchestrate",
+      "\\b(?:orchestrat\\w*|delegat(?:e|ion|ing)|coordinate workers?|multi[- ]agent|parallelize|fan.out|parallel agents?|dispatch agents?)\\b"
+    ],
+    [
+      "isolate",
+      "\\b(?:worktrees?)\\b"
+    ],
+    [
+      "execute",
+      "\\b(?:execute (?:the |this )?plan|implement (?:the |this )?plan|carry out (?:the )?plan)\\b"
+    ],
+    [
+      "skill",
+      "\\b(?:(?:write|add|create|edit|test|improve) (?:a |the )?skill|skill routing|diagnose tinypowers)\\b"
+    ],
+    [
+      "review",
+      "\\b(?:review|audit|critique|inspect|read-only)\\b"
+    ],
+    [
+      "debug",
+      "\\b(?:fix|debug|bug|fails?|failed|failing|broken|crash\\w*|regression|error\\w*|flaky|repair|troubleshoot)\\b"
+    ],
+    [
+      "speed",
+      "\\b(?:optim\\w*|slow\\w*|latency|performance|faster|benchmark\\w*)\\b"
+    ],
+    [
+      "plan",
+      "\\b(?:plan|architect\\w*|specification)\\b"
+    ],
+    [
+      "verify",
+      "\\b(?:(?:verify|validate|confirm|prove|check)\\s+[\\w./-]+)\\b"
+    ],
+    [
+      "build",
+      "\\b(?:tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\\s+[\\w./-]+)\\b"
+    ]
+  ],
+  "followup": "\\b(?:(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review))\\b"
+}

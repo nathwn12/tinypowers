@@ -1,6 +1,6 @@
 # Tinypowers
 
-A fork of [Superpowers 7.1.0](https://github.com/obra/superpowers) for agents that need a small prompt and access to the complete workflow. All 15 upstream skills are here, alongside two new skills for bounded repair and performance measurement. Each skill starts with a short procedure. The detailed workflow, references, scripts, and templates stay on disk until needed.
+A fork of [Superpowers 7.1.0](https://github.com/obra/superpowers) for agents that need a small prompt and access to the complete workflow. All 17 skills are here: the 15 upstream skills plus two new skills for bounded repair and performance measurement. Each skill starts with a short procedure. The detailed workflow, references, scripts, and templates stay on disk until needed.
 
 ## Try it
 
@@ -16,7 +16,7 @@ python tinypowers.py --skill systematic-debugging
 
 The router reads the selected SKILL.md. Say the exact skill name to select it, use a mode such as 'tinypowers debug', or say 'skip tinypowers' to bypass automatic routing. Explicit user scope, tool restrictions and output format take priority. A workflow never grants permission to spawn workers, publish or delete anything.
 
-Ordinary questions and weak matches stay quiet. For a compact gate review, say `tinypowers checklist brainstorming` or substitute another exact skill name. Muse and OpenCode v2 inject the checklist for this request only. The CLI exposes the same tiers via procedure(name, level="short" | "checklist" | "full"). The --why option reports the rule and a short excerpt locally. It does not log prompts or compute a statistical probability.
+Ordinary questions and weak matches stay quiet. For a compact gate review, say `tinypowers checklist brainstorming` or substitute another exact skill name. Muse, OpenCode v2 and Claude Code inject the checklist for this request only. The CLI exposes the same tiers via procedure(name, level="short" | "checklist" | "full"). The --why option reports the rule and a short excerpt locally. It does not log prompts or compute a statistical probability.
 
 ## Skill library
 
@@ -60,13 +60,42 @@ For development only, run `python stage_muse.py --dev ../tinypowers-dev` in a tr
 
 Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. Install only one copy. The adapter mirrors upstream's dual V1/V2 plugin structure: V2 registers all 17 manuals through skill.transform and routes the latest user message via session hooks; V1 registers the skills path via the config hook and routes via experimental.chat.messages.transform. Where upstream injects its bootstrap, Tinypowers injects the routed hint instead; child-session suppression and dedup follow upstream. Unmatched prompts skip session lookups and card reads. Cards reload when cards.json changes. Regenerate rules and cards with python export_routes.py when changing the router.
 
+### Claude Code
+
+Install through the dev marketplace in .claude-plugin/marketplace.json (marketplace `tinypowers-dev`, plugin `tinypowers`, source `./`):
+
+~~~sh
+claude plugin marketplace add <absolute-path-to-this-checkout>
+claude plugin install tinypowers@tinypowers-dev --scope user
+~~~
+
+Restart the session so the new hooks load. The in-session equivalents are `/plugin marketplace add <path>` and `/plugin install tinypowers@tinypowers-dev`. The maintainer host has no `claude` binary, so this install path is taken from the marketplace manifest and the hooks are verified by contract (`python check_claude.py`); live Claude sessions remain unverified until run on a host with Claude Code. Confirm flag spelling with `claude plugin --help` on your version.
+
+At session start, the SessionStart hook injects only the short Tinypowers section of using-superpowers; the full upstream workflow stays on disk in SKILL.md and is read when needed. The UserPromptSubmit hook in hooks.json routes each prompt through adapters/claude using the same generated routes and cards as the other native adapters, so regenerate them with `python export_routes.py` after router changes. A matched prompt gets the compact routed hint; unmatched prompts, questions and 'skip tinypowers' stay silent. `python check_claude.py` verifies this contract. The check is contract-tested and does not require a live claude binary.
+
 ### Codex
 
-Use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Choose one. Like upstream, Codex runs no hook: the manifest declares empty hooks to suppress auto-discovery of the Claude SessionStart hook, Codex lists skill names and paths by default from CLI 0.176 onward, and you ask for the named skill or its Quick checklist (`python check_codex.py` verifies this wiring). Portal packages built by scripts/package-codex-plugin.sh omit hook declarations and stay skills-only. A Codex installation does not install a ChatGPT web integration.
+Codex is a first-party host on a skills-only basis, per upstream. The repo ships a local marketplace (`.agents/plugins/marketplace.json`, name `tinypowers-dev`):
+
+~~~sh
+codex plugin marketplace add <absolute-path-to-this-checkout>
+codex plugin add tinypowers@tinypowers-dev
+~~~
+
+Verified with codex-cli 0.179 on the maintainer host (17 skills discovered; a live model turn needs `codex login`). Alternatively use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Install only one copy. Like upstream, Codex runs no hook: the manifest declares empty hooks (`hooks: {}`) to suppress auto-discovery of the Claude SessionStart hook, and Codex surfaces all 17 skill descriptions natively, so you ask for the named skill or its Quick checklist (`python check_codex.py` verifies this wiring). Portal packages built by scripts/package-codex-plugin.sh omit hook declarations and stay skills-only. A Codex installation does not install a ChatGPT web integration.
 
 ### Other hosts
 
-The inherited adapters, docs and test fixtures remain available. [Upstream instructions](docs/UPSTREAM.md) describe the original project and may refer to its packages. This fork targets Champion, Muse, OpenCode v2 and Codex skill discovery. Other hosts have not been certified.
+The inherited adapters, docs and test fixtures remain available. [Upstream instructions](docs/UPSTREAM.md) describe the original project and may refer to its packages. First-party hosts are the Champion integration, Muse, OpenCode v1/v2, Claude Code (hooks contract-verified; live session unverified on the maintainer host) and Codex (skills-only; discovery verified, live model turn needs codex login). The remaining inherited adapters and docs (Cursor, Gemini, Pi, Hermes and others) stay available but uncertified.
+
+### Tinypowers and super-agency
+
+Tinypowers decides the workflow how: which skill or procedure applies, delivered as a compact routed hint. Super-agency decides the specialist who: it prepares briefs and, when authorized, dispatches manager and leaf fleets.
+
+- Tinypowers never grants spawn permission. Super-agency authorization and user scope govern delegation, and the combined fleet cap counts lead, managers and leaves against one budget.
+- Both honor silent negatives: 'skip tinypowers' keeps Tinypowers silent and routing no orchestration, and 'no delegation' or 'do not spawn' means super-agency does not dispatch.
+- On OpenCode, where both hints share one user message, each adapter excludes the other's hint parts before routing, so neither hint can flip the other's decision. Measured combined hint maximum in QA: 534 bytes.
+- Explicit user scope, format and permissions outrank both.
 
 ## Source preview
 
@@ -81,6 +110,6 @@ Never allowlist an untrusted project or a directory containing private data.
 
 ## Validation
 
-Run python -m unittest test_routes, python check_muse.py, python check_opencode.py and python check_codex.py from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
+Run python -m unittest test_routes, python check_muse.py, python check_opencode.py, python check_codex.py, python check_claude.py (verifies the Claude SessionStart short-only injection and UserPromptSubmit routing contract; contract-tested, no live claude binary required) and python check_lossless.py <upstream-dir> (verifies lossless skill content against the named upstream checkout) from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
 
 Original work copyright Jesse Vincent, 2025. See [MIT license](LICENSE).

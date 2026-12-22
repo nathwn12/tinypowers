@@ -151,12 +151,21 @@ def select(task, *, work=False, evidence=None):
     if len(task)>8192 and MATCH[0][1].search(task):
         record("off")
         return None
+    # Strip sibling-plugin hint lines and worker launcher headers so core
+    # routing never routes on another adapter's text. Parity: Go hook
+    # worker strip, OpenCode routingInput part strip, Muse hook strip.
+    task = "\n".join(ln for ln in task.splitlines() if not ln.startswith("[Super Agency / auto]"))
+    worker = False
+    header, separator, body = task.partition("\n")
+    if separator and header.startswith("You are a single Muse worker managed by ") and header.rstrip().endswith("Report evidence and limitations."):
+        worker = True
+        task = body
     q = FILTER.sub(" ",task[:8192].lower())
     for mode,pattern in MATCH:
         match = pattern.search(q)
         if not match:
             continue
-        if mode in ("orchestrate", "workers") and FILTER.search(task):
+        if mode in ("orchestrate", "workers") and (worker or FILTER.search(task)):
             continue
         record(mode, match[0])
         if mode in ("off","none"):
