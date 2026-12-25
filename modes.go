@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Autonomy modes, switched only by user chat phrases and persisted across
@@ -62,24 +63,88 @@ var (
 	valueModeRe    = regexp.MustCompile(`(?i)^\s*mode\s+(agent|human|ultra|ultramode)\s*(?:[:.\-]\s*([\s\S]*))?$`)
 )
 
+// modeSwitchHeadRunes bounds the input fed to the switch regexes. A switch
+// phrase is short and starts at the first non-space, so a few thousand runes
+// of head always decides it; feeding an 8MiB task to the regexes made a
+// spaces-plus-tail stdin take seconds. Rest extraction still uses the full
+// original tail, and end-of-message matches on a truncated head are verified
+// against the original tail below.
+const modeSwitchHeadRunes = 4096
+
+// Go regexp \s is ASCII-only, so these helpers use the same byte class.
+func isRegexSpace(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\f'
+}
+
+func stripLeadingRegexSpace(s string) string {
+	i := 0
+	for i < len(s) && isRegexSpace(s[i]) {
+		i++
+	}
+	return s[i:]
+}
+
+func allRegexSpace(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if !isRegexSpace(s[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func prefixRunes(s string, n int) string {
+	i := 0
+	for c := 0; c < n && i < len(s); c++ {
+		_, size := utf8.DecodeRuneInString(s[i:])
+		i += size
+	}
+	return s[:i]
+}
+
 // detectModeSwitch reports a chat-activated autonomy switch. A bare mode
 // phrase needs end-of-message or a separator after it, so ordinary text
 // like "fix the agent mode bug" never switches modes.
 func detectModeSwitch(task string) (autonomy, rest string, ok bool) {
+	trimmed := stripLeadingRegexSpace(task)
+	head := prefixRunes(trimmed, modeSwitchHeadRunes)
+	truncated := len(head) < len(trimmed)
 	for _, re := range []*regexp.Regexp{bareModeRe, verbModeEndRe, verbModeWordRe, verbModeSepRe, valueModeRe} {
-		m := re.FindStringSubmatch(task)
+		m := re.FindStringSubmatchIndex(head)
 		if m == nil {
 			continue
 		}
-		canon, valid := canonAutonomy(m[1])
+		canon, valid := canonAutonomy(head[m[2]:m[3]])
 		if !valid {
 			continue
 		}
 		rest = ""
-		if len(m) > 2 {
-			rest = strings.TrimSpace(m[2])
+		if len(m) > 4 && m[4] >= 0 {
+			// Rest group present: the phrase and its separator are
+			// inside the head, so the original rest is the full tail
+			// from the same offset.
+			rest = strings.TrimSpace(trimmed[m[4]:])
+			return canon, rest, true
 		}
-		return canon, rest, true
+		if !truncated {
+			return canon, rest, true
+		}
+		// The match relied on end-of-text at the head boundary. Verify
+		// against the original tail after the mode token (group 1).
+		tail := stripLeadingRegexSpace(trimmed[m[3]:])
+		switch re {
+		case verbModeEndRe:
+			if allRegexSpace(tail) || (len(tail) >= 4 && strings.EqualFold(tail[:4], "mode") && allRegexSpace(tail[4:])) {
+				return canon, rest, true
+			}
+		default: // bareModeRe, valueModeRe: optional separator then rest
+			if allRegexSpace(tail) {
+				return canon, rest, true
+			}
+			if len(tail) > 0 && (tail[0] == ':' || tail[0] == '.' || tail[0] == '-') {
+				return canon, strings.TrimSpace(tail[1:]), true
+			}
+		}
 	}
 	return "", "", false
 }

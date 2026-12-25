@@ -470,6 +470,39 @@ func TestDetectModeSwitch(t *testing.T) {
 	}
 }
 
+func TestDetectModeSwitchHugeInput(t *testing.T) {
+	// Huge leading whitespace before a non-switch tail: no switch, and the
+	// bounded head keeps this fast (regression: 8MiB spaces+tail took ~6s).
+	if _, _, ok := detectModeSwitch(strings.Repeat(" ", 1<<20) + "fix the stubborn bug"); ok {
+		t.Errorf("huge spaces + tail: got switch, want none")
+	}
+	// Switch phrase after huge leading whitespace still switches.
+	autonomy, rest, ok := detectModeSwitch(strings.Repeat(" ", 1<<20) + "human mode")
+	if !ok || autonomy != "human" || rest != "" {
+		t.Errorf("huge spaces + human mode = (%q, %q, %v), want (human, \"\", true)", autonomy, rest, ok)
+	}
+	// Rest after a switch phrase is preserved in full, not head-truncated.
+	longRest := strings.Repeat("x", 10000)
+	autonomy, rest, ok = detectModeSwitch("ultra mode: " + longRest)
+	if !ok || autonomy != "ultra" || rest != longRest {
+		t.Errorf("ultra mode + long rest = (%q, len(rest)=%d, %v), want (ultra, %d, true)", autonomy, len(rest), ok, len(longRest))
+	}
+	// End-anchored verb form followed by a huge non-mode tail: no switch.
+	if _, _, ok := detectModeSwitch("switch to ultra" + strings.Repeat(" ", 10000) + "fix the bug"); ok {
+		t.Errorf("switch to ultra + huge spaces + tail: got switch, want none")
+	}
+	// Bare form whose separator sits beyond the head bound still routes rest.
+	autonomy, rest, ok = detectModeSwitch("human mode" + strings.Repeat(" ", 10000) + ": fix the bug")
+	if !ok || autonomy != "human" || rest != "fix the bug" {
+		t.Errorf("human mode + huge spaces + sep = (%q, %q, %v), want (human, \"fix the bug\", true)", autonomy, rest, ok)
+	}
+	// Verb-word form whose rest sits beyond the head bound still routes rest.
+	autonomy, rest, ok = detectModeSwitch("use human mode" + strings.Repeat(" ", 10000) + "fix the bug")
+	if !ok || autonomy != "human" || rest != "fix the bug" {
+		t.Errorf("use human mode + huge spaces + rest = (%q, %q, %v), want (human, \"fix the bug\", true)", autonomy, rest, ok)
+	}
+}
+
 func TestCanonAutonomy(t *testing.T) {
 	valid := map[string]string{
 		"human": "human", "ask": "human", "agent": "agent", "auto": "agent",
