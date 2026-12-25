@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -51,16 +52,21 @@ func canonAutonomy(token string) (string, bool) {
 }
 
 var (
-	bareModeRe  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(agent\s+mode|human\s+mode|auto\s+mode|ask\s+mode|ultra\s+mode|ultramode|yolo\s+mode)\s*(?:[:.\-]\s*([\s\S]*))?$`)
-	verbModeRe  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:use|switch\s+to|enable|activate|enter|go\s+to)\s+(agent|human|auto|ask|ultra|ultramode|yolo)(?:\s+mode)?\s*(?:[:.\-]\s*)?([\s\S]*)$`)
-	valueModeRe = regexp.MustCompile(`(?i)^\s*mode\s+(agent|human|ultra|ultramode)\s*(?:[:.\-]\s*)?([\s\S]*)$`)
+	bareModeRe = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(agent\s+mode|human\s+mode|auto\s+mode|ask\s+mode|ultra\s+mode|ultramode|yolo\s+mode)\s*(?:[:.\-]\s*([\s\S]*))?$`)
+	// Verb forms, tried in order: end-of-message, mode word plus a
+	// separator or whitespace, then a bare colon/dot separator. A bare
+	// hyphen (ultra-wide) matches none of them.
+	verbModeEndRe  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:use|switch\s+to|enable|activate|enter|go\s+to)\s+(agent|human|auto|ask|ultra|ultramode|yolo)(?:\s+mode)?\s*$`)
+	verbModeWordRe = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:use|switch\s+to|enable|activate|enter|go\s+to)\s+(agent|human|auto|ask|ultra|ultramode|yolo)\s+mode(?:\s*[:.\-]\s*|\s+)([\s\S]+)$`)
+	verbModeSepRe  = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(?:use|switch\s+to|enable|activate|enter|go\s+to)\s+(agent|human|auto|ask|ultra|ultramode|yolo)\s*[:.]\s*([\s\S]+)$`)
+	valueModeRe    = regexp.MustCompile(`(?i)^\s*mode\s+(agent|human|ultra|ultramode)\s*(?:[:.\-]\s*([\s\S]*))?$`)
 )
 
 // detectModeSwitch reports a chat-activated autonomy switch. A bare mode
 // phrase needs end-of-message or a separator after it, so ordinary text
 // like "fix the agent mode bug" never switches modes.
 func detectModeSwitch(task string) (autonomy, rest string, ok bool) {
-	for _, re := range []*regexp.Regexp{bareModeRe, verbModeRe, valueModeRe} {
+	for _, re := range []*regexp.Regexp{bareModeRe, verbModeEndRe, verbModeWordRe, verbModeSepRe, valueModeRe} {
 		m := re.FindStringSubmatch(task)
 		if m == nil {
 			continue
@@ -69,7 +75,11 @@ func detectModeSwitch(task string) (autonomy, rest string, ok bool) {
 		if !valid {
 			continue
 		}
-		return canon, strings.TrimSpace(m[2]), true
+		rest = ""
+		if len(m) > 2 {
+			rest = strings.TrimSpace(m[2])
+		}
+		return canon, rest, true
 	}
 	return "", "", false
 }
@@ -100,10 +110,14 @@ func loadAutonomy() string {
 		return defaultAutonomy
 	}
 	var s autonomyState
-	if json.Unmarshal(data, &s) != nil || !validAutonomy(s.Autonomy) {
+	if json.Unmarshal(data, &s) != nil {
 		return defaultAutonomy
 	}
-	return s.Autonomy
+	canon, valid := canonAutonomy(s.Autonomy)
+	if !valid {
+		return defaultAutonomy
+	}
+	return canon
 }
 
 func saveAutonomy(a string) error {
@@ -119,5 +133,20 @@ func saveAutonomy(a string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(p, append(data, '\n'), 0o644)
+	tmp := p + ".tmp-" + strconv.Itoa(os.Getpid()) + "-" + strconv.FormatInt(time.Now().UnixNano(), 10)
+	if err := os.WriteFile(tmp, append(data, '\n'), 0o644); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	// Windows rename-over-existing can lose a parallel race; retry
+	// briefly before giving up (a directory destination always fails).
+	var rerr error
+	for attempt := 0; attempt < 20; attempt++ {
+		if rerr = os.Rename(tmp, p); rerr == nil {
+			return nil
+		}
+		time.Sleep(time.Duration(attempt+1) * time.Millisecond)
+	}
+	_ = os.Remove(tmp)
+	return rerr
 }

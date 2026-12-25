@@ -26,7 +26,7 @@ Exit codes: 0 means routed (or a mode switch, below). 3 means no route: proceed 
 - JSON fields: `route_mode` (debug, build, plan, review, verify, and others), `skill`, `level` (short, checklist, full), `procedure` (the steps to follow), `base` (standing laws), `autonomy` and `directive` (current mode, below), and `evidence` (the rule that matched).
 - Text form prints `[universal-router/<route_mode>] <skill> | <procedure> <base>` plus an `Autonomy:` line. Follow the procedure it carries.
 
-To inspect without acting: `--why "<task>"` prints only the matched rule as JSON. `--list` prints the 17 skill names.
+To inspect without acting: `--why "<task>"` prints `route_mode` (null if none), `rule`, `matched`, and `autonomy` as JSON and exits 0 (usage errors exit 2). `--list` prints the 17 skill names. A task starting with `-` can be passed after `--`.
 
 ## Autonomy modes
 
@@ -48,7 +48,7 @@ Saying an exact skill name (for example "systematic-debugging") routes straight 
 
 ## Bypass
 
-Saying "skip universal-router" or "skip tinypowers", or setting `UNIVERSAL_ROUTER_OFF=1`, makes the binary stay silent (exit 3). Proceed without a workflow. Ordinary questions and weak matches stay silent by design; do not force a workflow onto them.
+Saying "skip universal-router" or "skip tinypowers", or setting `UNIVERSAL_ROUTER_OFF` (or `TINYPOWERS_OFF`) to `1`, `true`, `yes`, or `on`, makes the binary stay silent (exit 3). Proceed without a workflow. Ordinary questions and weak matches stay silent by design; do not force a workflow onto them.
 
 ## If the binary is missing
 
