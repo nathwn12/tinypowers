@@ -25,7 +25,7 @@ Then copy the `universal-router/` folder (the whole skill) into your agent's ski
 | `universal-router --skill <skill>` | Full manual for one skill |
 | `universal-router --mode` / `--mode <mode>` | Show or set the autonomy mode |
 
-Tasks may also arrive on stdin when no argument is given. Exit codes: `0` routed or switched, `2` usage or I/O error, `3` no route (silent: proceed without a workflow). Saying "skip universal-router" or setting `UNIVERSAL_ROUTER_OFF=1` forces silence.
+Tasks may also arrive on stdin when no argument is given (capped at 8 MiB). Exit codes: `0` routed or switched, `2` usage or I/O error, `3` no route (silent: proceed without a workflow). Saying "skip universal-router" or setting `UNIVERSAL_ROUTER_OFF=1` forces silence.
 
 Procedure tiers: `short` ships in the hint for routine work, `checklist` serves gates and reviews, `full` prints the complete manual for complex work. Saying an exact skill name routes straight to it; `universal-router debug` selects a mode directly; `universal-router checklist <skill>` selects the checklist tier.
 

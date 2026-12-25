@@ -62,18 +62,29 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, strings.Join(names, "\n"))
 		return 0
 	case "--version", "-version":
+		if len(args) != 1 {
+			return usageErr(stderr)
+		}
 		fmt.Fprintf(stdout, "universal-router %s\n", version)
 		return 0
 	case "--help", "-h", "help":
+		if len(args) != 1 {
+			return usageErr(stderr)
+		}
 		fmt.Fprint(stdout, usageText)
 		return 0
+	case "--":
+		if len(args) == 1 {
+			return usageErr(stderr)
+		}
+		return handleTask(strings.Join(args[1:], " "), false, stdout, stderr)
 	case "--why":
 		task, err := taskFrom(args[1:], stdin)
 		if err != nil {
 			fmt.Fprintf(stderr, "universal-router: %v\n", err)
 			return 2
 		}
-		return handleWhy(task, stdout)
+		return handleWhy(task, stdout, stderr)
 	case "--json":
 		task, err := taskFrom(args[1:], stdin)
 		if err != nil {
@@ -120,11 +131,14 @@ func stdinIsTerminal(r io.Reader) bool {
 }
 
 func readStdin(r io.Reader) (string, error) {
-	b, err := io.ReadAll(r)
+	b, err := io.ReadAll(io.LimitReader(r, 8<<20))
 	return string(b), err
 }
 
 func taskFrom(parts []string, stdin io.Reader) (string, error) {
+	if len(parts) > 0 && parts[0] == "--" {
+		parts = parts[1:]
+	}
 	if len(parts) > 0 {
 		return strings.Join(parts, " "), nil
 	}
@@ -160,7 +174,13 @@ type whyPayload struct {
 	Autonomy  string  `json:"autonomy"`
 }
 
-func handleWhy(task string, stdout io.Writer) int {
+func handleWhy(task string, stdout, stderr io.Writer) int {
+	if strings.TrimSpace(task) == "" {
+		if offEnv() {
+			return 3
+		}
+		return usageErr(stderr)
+	}
 	var ev evidence
 	m := selectMode(task, false, &ev)
 	p := whyPayload{Rule: ev.Rule, Matched: ev.Matched, Autonomy: loadAutonomy()}
@@ -222,19 +242,32 @@ func handleTask(task string, asJSON bool, stdout, stderr io.Writer) int {
 	if offEnv() {
 		return 3
 	}
+	if strings.TrimSpace(task) == "" {
+		return usageErr(stderr)
+	}
 	switched := ""
+	requested := ""
 	if canon, rest, ok := detectModeSwitch(task); ok {
 		if err := saveAutonomy(canon); err != nil {
+			if strings.TrimSpace(rest) == "" {
+				fmt.Fprintf(stderr, "universal-router: cannot persist mode: %v\n", err)
+				return 2
+			}
 			fmt.Fprintf(stderr, "universal-router: cannot persist mode: %v\n", err)
-			return 2
+			requested = canon
+			switched = canon
+		} else {
+			switched = canon
 		}
-		switched = canon
 		if strings.TrimSpace(rest) == "" {
 			return printSwitch(asJSON, canon, stdout)
 		}
 		task = rest
 	}
 	autonomy := loadAutonomy()
+	if requested != "" {
+		autonomy = requested
+	}
 	var ev evidence
 	hint, mode, err := routeText(task, false, &ev)
 	if err != nil {

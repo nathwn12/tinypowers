@@ -12,32 +12,32 @@ import (
 
 // intentCases is ported verbatim from INTENT_CASES in test_routes.py.
 var intentCases = map[string]string{
-	"speed up startup":                        "speed",
-	"reduce token cost":                       "speed",
-	"reduce CPU usage":                        "speed",
-	"reduce shipping costs":                   "",
-	"no subagents. solve independent issues":  "",
-	"No subagents. Fix independent bugs":      "debug",
-	"Fix independent bugs without delegation": "debug",
-	"Implement with agents. Do not delegate.": "build",
+	"speed up startup":                                                    "speed",
+	"reduce token cost":                                                   "speed",
+	"reduce CPU usage":                                                    "speed",
+	"reduce shipping costs":                                               "",
+	"no subagents. solve independent issues":                              "",
+	"No subagents. Fix independent bugs":                                  "debug",
+	"Fix independent bugs without delegation":                             "debug",
+	"Implement with agents. Do not delegate.":                             "build",
 	"fix failing tests " + strings.Repeat("x", 8200) + " skip tinypowers": "",
-	"you aware you have tinypowers?":                                                  "",
+	"you aware you have tinypowers?":                                      "",
 	"Would there be any way to make it easier to use? You may recon/check the source code.": "",
-	"Do you have tinypowers?":              "",
-	"What is systematic-debugging?":        "",
-	"What does tinypowers do?":             "",
-	"How can we make testing faster?":      "",
-	"add":                                  "",
-	"check":                                "",
-	"make":                                 "",
-	"the tinypowers library":               "",
-	"please use tinypowers debug":          "debug",
-	"Please invoke tinypowers build":       "build",
-	"Explain the bug then fix it":          "debug",
-	"Can you add pagination?":              "build",
-	"Check the source code":                "review",
-	"check output":                         "verify",
-	"tinypowers checklist brainstorming":   "design",
+	"Do you have tinypowers?":            "",
+	"What is systematic-debugging?":      "",
+	"What does tinypowers do?":           "",
+	"How can we make testing faster?":    "",
+	"add":                                "",
+	"check":                              "",
+	"make":                               "",
+	"the tinypowers library":             "",
+	"please use tinypowers debug":        "debug",
+	"Please invoke tinypowers build":     "build",
+	"Explain the bug then fix it":        "debug",
+	"Can you add pagination?":            "build",
+	"Check the source code":              "review",
+	"check output":                       "verify",
+	"tinypowers checklist brainstorming": "design",
 }
 
 func TestIntentEvidence(t *testing.T) {
@@ -98,14 +98,14 @@ func TestChecklists(t *testing.T) {
 
 func TestModes(t *testing.T) {
 	cases := map[string]string{
-		"audit broken code":   "review",
-		"fix failing tests":   "debug",
-		"make it faster":      "speed",
-		"design a feature":    "design",
-		"add pagination":      "build",
-		"verify output":       "verify",
+		"audit broken code":       "review",
+		"fix failing tests":       "debug",
+		"make it faster":          "speed",
+		"design a feature":        "design",
+		"add pagination":          "build",
+		"verify output":           "verify",
 		"tinypowers debug review": "debug",
-		"tinypowers":          "act",
+		"tinypowers":              "act",
 	}
 	for task, mode := range cases {
 		hint, got, err := routeText(task, false, nil)
@@ -427,10 +427,10 @@ func TestUniversalPrefixes(t *testing.T) {
 
 func TestDetectModeSwitch(t *testing.T) {
 	cases := []struct {
-		task      string
-		autonomy  string
-		rest      string
-		wantOK    bool
+		task     string
+		autonomy string
+		rest     string
+		wantOK   bool
 	}{
 		{"human mode", "human", "", true},
 		{"agent mode", "agent", "", true},
@@ -449,6 +449,17 @@ func TestDetectModeSwitch(t *testing.T) {
 		{"agent mode is broken", "", "", false},
 		{"fix a flaky test", "", "", false},
 		{"human", "", "", false},
+		{"use ultra-wide monitor to fix the lag", "", "", false},
+		{"activate human judgment and fix the bug", "", "", false},
+		{"use agent to review the code", "", "", false},
+		{"mode ultra fix the bug", "", "", false},
+		{"mode agent is broken", "", "", false},
+		{"switch to ultra fix the bug", "", "", false},
+		{"ultra mode fix the bug", "", "", false},
+		{"use human mode fix the bug", "human", "fix the bug", true},
+		{"enable yolo. fix the bug", "ultra", "fix the bug", true},
+		{"switch to ultra: fix the bug", "ultra", "fix the bug", true},
+		{"mode ultra: fix the bug", "ultra", "fix the bug", true},
 	}
 	for _, tc := range cases {
 		autonomy, rest, ok := detectModeSwitch(tc.task)
@@ -584,5 +595,251 @@ func TestOffEnvUniversal(t *testing.T) {
 	var out, errBuf bytes.Buffer
 	if code := run([]string{"fix this"}, strings.NewReader(""), &out, &errBuf); code != 3 || out.Len() != 0 {
 		t.Errorf("UNIVERSAL_ROUTER_OFF exit=%d out=%q, want 3 silent", code, out.String())
+	}
+}
+
+func TestProcedureCaseInsensitive(t *testing.T) {
+	t.Setenv("UNIVERSAL_ROUTER_STATE", filepath.Join(t.TempDir(), "state.json"))
+	want, err := procedure("brainstorming", "checklist")
+	if err != nil {
+		t.Fatalf("procedure canonical: %v", err)
+	}
+	for _, name := range []string{"BRAINSTORMING", "Brainstorming", " brainstorming "} {
+		got, err := procedure(name, "checklist")
+		if err != nil {
+			t.Errorf("procedure(%q, checklist): %v", name, err)
+		} else if got != want {
+			t.Errorf("procedure(%q, checklist) != canonical brainstorming checklist", name)
+		}
+	}
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"--checklist", "BRAINSTORMING"}, strings.NewReader(""), &out, &errBuf); code != 0 {
+		t.Errorf("--checklist BRAINSTORMING exit=%d err=%q, want 0", code, errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--skill", "Brainstorming"}, strings.NewReader(""), &out, &errBuf); code != 0 {
+		t.Errorf("--skill Brainstorming exit=%d err=%q, want 0", code, errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--checklist", "nope"}, strings.NewReader(""), &out, &errBuf); code != 2 {
+		t.Errorf("--checklist nope exit=%d, want 2", code)
+	}
+}
+
+func TestEmptyTaskUsage(t *testing.T) {
+	t.Setenv("UNIVERSAL_ROUTER_STATE", filepath.Join(t.TempDir(), "state.json"))
+	t.Setenv("UNIVERSAL_ROUTER_OFF", "")
+	t.Setenv("TINYPOWERS_OFF", "")
+	for _, args := range [][]string{{"--json", ""}, {"--json", "   "}, {"--why", ""}, {"--why", " "}, {""}} {
+		var out, errBuf bytes.Buffer
+		code := run(args, strings.NewReader(""), &out, &errBuf)
+		if code != 2 || out.Len() != 0 || !strings.Contains(errBuf.String(), "Usage:") {
+			t.Errorf("run(%q) exit=%d out=%q err=%q, want 2 with usage on stderr, empty stdout", args, code, out.String(), errBuf.String())
+		}
+	}
+}
+
+func TestEmptyTaskOffWins(t *testing.T) {
+	t.Setenv("UNIVERSAL_ROUTER_STATE", filepath.Join(t.TempDir(), "state.json"))
+	t.Setenv("UNIVERSAL_ROUTER_OFF", "true")
+	for _, args := range [][]string{{"--json", ""}, {"--why", ""}} {
+		var out, errBuf bytes.Buffer
+		code := run(args, strings.NewReader(""), &out, &errBuf)
+		if code != 3 || out.Len() != 0 || errBuf.Len() != 0 {
+			t.Errorf("off run(%q) exit=%d out=%q err=%q, want 3 silent", args, code, out.String(), errBuf.String())
+		}
+	}
+}
+
+func TestOffEnvTruthySet(t *testing.T) {
+	t.Setenv("UNIVERSAL_ROUTER_STATE", filepath.Join(t.TempDir(), "state.json"))
+	origU, hadU := os.LookupEnv("UNIVERSAL_ROUTER_OFF")
+	origT, hadT := os.LookupEnv("TINYPOWERS_OFF")
+	t.Cleanup(func() {
+		if hadU {
+			os.Setenv("UNIVERSAL_ROUTER_OFF", origU)
+		} else {
+			os.Unsetenv("UNIVERSAL_ROUTER_OFF")
+		}
+		if hadT {
+			os.Setenv("TINYPOWERS_OFF", origT)
+		} else {
+			os.Unsetenv("TINYPOWERS_OFF")
+		}
+	})
+	for _, v := range []string{"1", "true", "TRUE", " true ", "yes", "on", " ON "} {
+		os.Setenv("UNIVERSAL_ROUTER_OFF", v)
+		os.Unsetenv("TINYPOWERS_OFF")
+		if !offEnv() {
+			t.Errorf("UNIVERSAL_ROUTER_OFF=%q: offEnv() = false, want true", v)
+		}
+		if got := selectMode("fix a flaky test", false, nil); got != "" {
+			t.Errorf("UNIVERSAL_ROUTER_OFF=%q: selectMode = %q, want empty", v, got)
+		}
+		var out, errBuf bytes.Buffer
+		if code := run([]string{"fix a flaky test"}, strings.NewReader(""), &out, &errBuf); code != 3 || out.Len() != 0 {
+			t.Errorf("UNIVERSAL_ROUTER_OFF=%q: run exit=%d out=%q, want 3 silent", v, code, out.String())
+		}
+	}
+	for _, v := range []string{"0", "false", "2", "", "01", "off"} {
+		os.Setenv("UNIVERSAL_ROUTER_OFF", v)
+		os.Unsetenv("TINYPOWERS_OFF")
+		if offEnv() {
+			t.Errorf("UNIVERSAL_ROUTER_OFF=%q: offEnv() = true, want false", v)
+		}
+		if got := selectMode("fix a flaky test", false, nil); got != "debug" {
+			t.Errorf("UNIVERSAL_ROUTER_OFF=%q: selectMode = %q, want debug", v, got)
+		}
+	}
+	os.Unsetenv("UNIVERSAL_ROUTER_OFF")
+	os.Setenv("TINYPOWERS_OFF", "yes")
+	if !offEnv() {
+		t.Errorf("TINYPOWERS_OFF=yes: offEnv() = false, want true")
+	}
+}
+
+func TestDoubleDashTerminator(t *testing.T) {
+	t.Setenv("UNIVERSAL_ROUTER_STATE", filepath.Join(t.TempDir(), "state.json"))
+	t.Setenv("UNIVERSAL_ROUTER_OFF", "")
+	t.Setenv("TINYPOWERS_OFF", "")
+	var out, errBuf bytes.Buffer
+	if code := run([]string{"--", "fix a flaky test"}, strings.NewReader(""), &out, &errBuf); code != 0 || !strings.Contains(out.String(), "[universal-router/debug]") {
+		t.Errorf("-- terminator exit=%d out=%q err=%q, want 0 debug hint", code, out.String(), errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--json", "--", "fix a flaky test"}, strings.NewReader(""), &out, &errBuf); code != 0 {
+		t.Fatalf("--json -- exit=%d err=%q", code, errBuf.String())
+	}
+	var payload routePayload
+	if err := json.Unmarshal(out.Bytes(), &payload); err != nil || payload.RouteMode != "debug" {
+		t.Errorf("--json -- payload=%+v err=%v, want debug", payload, err)
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--why", "--", "fix a flaky test"}, strings.NewReader(""), &out, &errBuf); code != 0 {
+		t.Fatalf("--why -- exit=%d err=%q", code, errBuf.String())
+	}
+	var why whyPayload
+	if err := json.Unmarshal(out.Bytes(), &why); err != nil || why.RouteMode == nil || *why.RouteMode != "debug" {
+		t.Errorf("--why -- payload=%+v err=%v, want debug", why, err)
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--"}, strings.NewReader(""), &out, &errBuf); code != 2 || out.Len() != 0 {
+		t.Errorf("bare -- exit=%d out=%q, want 2 usage", code, out.String())
+	}
+}
+
+func TestVersionHelpExtraArgs(t *testing.T) {
+	t.Setenv("UNIVERSAL_ROUTER_STATE", filepath.Join(t.TempDir(), "state.json"))
+	for _, args := range [][]string{
+		{"--version", "extra"}, {"-version", "extra"},
+		{"--help", "extra"}, {"-h", "extra"}, {"help", "extra"},
+	} {
+		var out, errBuf bytes.Buffer
+		code := run(args, strings.NewReader(""), &out, &errBuf)
+		if code != 2 || out.Len() != 0 || !strings.Contains(errBuf.String(), "Usage:") {
+			t.Errorf("run(%q) exit=%d out=%q err=%q, want 2 with usage on stderr", args, code, out.String(), errBuf.String())
+		}
+	}
+}
+
+func TestLoadAutonomyCanon(t *testing.T) {
+	state := filepath.Join(t.TempDir(), "state.json")
+	t.Setenv("UNIVERSAL_ROUTER_STATE", state)
+	cases := map[string]string{
+		`{"autonomy":"Ultra"}`:      "ultra",
+		`{"autonomy":"yolo"}`:       "ultra",
+		`{"autonomy":"Ask"}`:        "human",
+		`{"autonomy":"mode ultra"}`: "ultra",
+		`{"autonomy":"turbo"}`:      "agent",
+		`{"autonomy":""}`:           "agent",
+	}
+	for content, want := range cases {
+		if err := os.WriteFile(state, []byte(content), 0o644); err != nil {
+			t.Fatalf("write state %s: %v", content, err)
+		}
+		if got := loadAutonomy(); got != want {
+			t.Errorf("loadAutonomy() with %s = %q, want %q", content, got, want)
+		}
+	}
+}
+
+func TestPersistFailureDegrade(t *testing.T) {
+	dir := t.TempDir()
+	stateDir := filepath.Join(dir, "state.json")
+	if err := os.MkdirAll(stateDir, 0o755); err != nil {
+		t.Fatalf("mkdir state dir: %v", err)
+	}
+	t.Setenv("UNIVERSAL_ROUTER_STATE", stateDir)
+	t.Setenv("UNIVERSAL_ROUTER_OFF", "")
+	t.Setenv("TINYPOWERS_OFF", "")
+	var out, errBuf bytes.Buffer
+	code := run([]string{"human mode: fix a flaky test"}, strings.NewReader(""), &out, &errBuf)
+	if code != 0 || !strings.Contains(out.String(), "[universal-router/debug]") || !strings.Contains(out.String(), "Autonomy: human mode.") {
+		t.Errorf("degraded switch+route exit=%d out=%q err=%q, want 0 debug hint with human autonomy", code, out.String(), errBuf.String())
+	}
+	if !strings.Contains(errBuf.String(), "cannot persist mode:") {
+		t.Errorf("degraded switch+route stderr=%q, want cannot persist warning", errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	code = run([]string{"--json", "human mode: fix a flaky test"}, strings.NewReader(""), &out, &errBuf)
+	if code != 0 {
+		t.Fatalf("degraded --json switch+route exit=%d err=%q", code, errBuf.String())
+	}
+	var payload routePayload
+	if err := json.Unmarshal(out.Bytes(), &payload); err != nil {
+		t.Fatalf("degraded --json decode: %v (out=%q)", err, out.String())
+	}
+	if payload.RouteMode != "debug" || payload.Autonomy != "human" {
+		t.Errorf("degraded --json payload = %+v, want debug with autonomy human (requested)", payload)
+	}
+	if !strings.Contains(errBuf.String(), "cannot persist mode:") {
+		t.Errorf("degraded --json stderr=%q, want cannot persist warning", errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"human mode"}, strings.NewReader(""), &out, &errBuf); code != 2 || out.Len() != 0 {
+		t.Errorf("degraded switch-only exit=%d out=%q err=%q, want 2", code, out.String(), errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--json", "ultra mode"}, strings.NewReader(""), &out, &errBuf); code != 2 || out.Len() != 0 {
+		t.Errorf("degraded --json switch-only exit=%d out=%q err=%q, want 2", code, out.String(), errBuf.String())
+	}
+	out.Reset()
+	errBuf.Reset()
+	if code := run([]string{"--mode", "ultra"}, strings.NewReader(""), &out, &errBuf); code != 2 {
+		t.Errorf("--mode set with unwritable state exit=%d, want 2", code)
+	}
+}
+
+func TestReadStdinCapAndAtomicSave(t *testing.T) {
+	got, err := readStdin(strings.NewReader(strings.Repeat("x", (8<<20)+16)))
+	if err != nil {
+		t.Fatalf("readStdin: %v", err)
+	}
+	if len(got) != 8<<20 {
+		t.Errorf("readStdin capped length = %d, want %d", len(got), 8<<20)
+	}
+	dir := t.TempDir()
+	state := filepath.Join(dir, "state.json")
+	t.Setenv("UNIVERSAL_ROUTER_STATE", state)
+	if err := saveAutonomy("ultra"); err != nil {
+		t.Fatalf("saveAutonomy: %v", err)
+	}
+	if got := loadAutonomy(); got != "ultra" {
+		t.Errorf("loadAutonomy after save = %q, want ultra", got)
+	}
+	tmps, err := filepath.Glob(filepath.Join(dir, "state.json.tmp-*"))
+	if err != nil {
+		t.Fatalf("glob tmp state: %v", err)
+	}
+	if len(tmps) != 0 {
+		t.Errorf("leftover temp state files %v, want none", tmps)
 	}
 }

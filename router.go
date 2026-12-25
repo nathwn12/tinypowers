@@ -129,7 +129,15 @@ type evidence struct {
 }
 
 func offEnv() bool {
-	return os.Getenv("UNIVERSAL_ROUTER_OFF") == "1" || os.Getenv("TINYPOWERS_OFF") == "1"
+	return truthyEnv("UNIVERSAL_ROUTER_OFF") || truthyEnv("TINYPOWERS_OFF")
+}
+
+func truthyEnv(name string) bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(name))) {
+	case "1", "true", "yes", "on":
+		return true
+	}
+	return false
 }
 
 func truncateRunes(s string, n int) string {
@@ -215,10 +223,11 @@ func selectMode(task string, work bool, ev *evidence) string {
 // "full". Tier extraction mirrors procedure() in tinypowers.py exactly,
 // including the 2048-rune read limit for the short and checklist tiers.
 func procedure(name, level string) (string, error) {
-	if _, ok := byName[name]; !ok {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if _, ok := byName[key]; !ok {
 		return "", fmt.Errorf("unknown skill %q", name)
 	}
-	data, err := skillsFS.ReadFile("skills/" + name + "/SKILL.md")
+	data, err := skillsFS.ReadFile("skills/" + key + "/SKILL.md")
 	if err != nil {
 		return "", err
 	}
