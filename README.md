@@ -1,115 +1,86 @@
-# Tinypowers
+# Universal Router
 
-A fork of [Superpowers 7.1.0](https://github.com/obra/superpowers) for agents that need a small prompt and access to the complete workflow. All 17 skills are here: the 15 upstream skills plus two new skills for bounded repair and performance measurement. Each skill starts with a short procedure. The detailed workflow, references, scripts, and templates stay on disk until needed.
+One binary, one skill. Any agent that can execute a tool can run it.
 
-## Try it
+`universal-router` routes a task to a workflow mode and skill procedure, then gets out of the way. It replaces the multi-adapter tinypowers layout (per-host plugins, hooks, and generated route cards) with a single dependency-free Go binary plus a single `SKILL.md`. The binary embeds all 17 skill manuals and serves procedures on demand. It is agnostic to provider, platform, and model: a task goes in on the command line or stdin, a routing decision comes out on stdout. No network, no model calls, no SDKs.
 
-Run these commands from the checkout with Python 3.9 or newer.
+## Quickstart
 
 ~~~sh
-python tinypowers.py --list
-python tinypowers.py --why "could you add pagination?"
-python tinypowers.py --checklist brainstorming
-python tinypowers.py "fix a flaky test"
-python tinypowers.py --skill systematic-debugging
+go build -o universal-router .
+./universal-router --json "fix a flaky test"
 ~~~
 
-The router reads the selected SKILL.md. Say the exact skill name to select it, use a mode such as 'tinypowers debug', or say 'skip tinypowers' to bypass automatic routing. Explicit user scope, tool restrictions and output format take priority. A workflow never grants permission to spawn workers, publish or delete anything.
+Then copy the `universal-router/` folder (the whole skill) into your agent's skills directory. On Windows the binary is `universal-router.exe`. Building needs Go 1.23 or newer; Go module dependencies are standard library only.
 
-Ordinary questions and weak matches stay quiet. For a compact gate review, say `tinypowers checklist brainstorming` or substitute another exact skill name. Muse, OpenCode v2 and Claude Code inject the checklist for this request only. The CLI exposes the same tiers via procedure(name, level="short" | "checklist" | "full"). The --why option reports the rule and a short excerpt locally. It does not log prompts or compute a statistical probability.
+## How agents use it
 
-## Skill library
+| Call | Result |
+|---|---|
+| `universal-router --json "<task>"` | JSON decision: `route_mode`, `skill`, `level`, `procedure`, `base`, `autonomy`, `directive`, `evidence` |
+| `universal-router "<task>"` | Text hint: `[universal-router/<mode>] <skill> \| <procedure> <base>` plus an `Autonomy:` line |
+| `universal-router --why "<task>"` | JSON evidence only: matched rule, matched text, current autonomy |
+| `universal-router --list` | The 17 skill names |
+| `universal-router --checklist <skill>` | Quick checklist for one skill |
+| `universal-router --skill <skill>` | Full manual for one skill |
+| `universal-router --mode` / `--mode <mode>` | Show or set the autonomy mode |
 
-| Skill | Mode | First action |
+Tasks may also arrive on stdin when no argument is given. Exit codes: `0` routed or switched, `2` usage or I/O error, `3` no route (silent: proceed without a workflow). Saying "skip universal-router" or setting `UNIVERSAL_ROUTER_OFF=1` forces silence.
+
+Procedure tiers: `short` ships in the hint for routine work, `checklist` serves gates and reviews, `full` prints the complete manual for complex work. Saying an exact skill name routes straight to it; `universal-router debug` selects a mode directly; `universal-router checklist <skill>` selects the checklist tier.
+
+## Autonomy modes
+
+Three modes, switched only by the user's chat words and persisted across sessions:
+
+| Mode | Chat phrases | Behavior |
 |---|---|---|
-| [diagnosing-superpowers](skills/diagnosing-superpowers/SKILL.md) | diagnose | Trace the first divergence between request and actions. |
-| [brainstorming](skills/brainstorming/SKILL.md) | design | Identify the user outcome and constraints. |
-| [subagent-driven-development](skills/subagent-driven-development/SKILL.md) | workers | Check delegation permission. |
-| [receiving-code-review](skills/receiving-code-review/SKILL.md) | feedback | Reproduce each objection against the current implementation. |
-| [finishing-a-development-branch](skills/finishing-a-development-branch/SKILL.md) | finish | Verify branch, base, diff and fresh suite results. |
-| [bounded-repair](skills/bounded-repair/SKILL.md) | loop | Track the failing check, hypothesis and budget. |
-| [dispatching-parallel-agents](skills/dispatching-parallel-agents/SKILL.md) | orchestrate | Check delegation permission and map dependencies. |
-| [using-git-worktrees](skills/using-git-worktrees/SKILL.md) | isolate | Check repository, branch and dirty state. |
-| [executing-plans](skills/executing-plans/SKILL.md) | execute | Check the plan against current files. |
-| [writing-skills](skills/writing-skills/SKILL.md) | skill | Capture a missed trigger or bad response. |
-| [requesting-code-review](skills/requesting-code-review/SKILL.md) | review | Inspect the actual change against requirements. |
-| [systematic-debugging](skills/systematic-debugging/SKILL.md) | debug | Reproduce the failure. |
-| [measuring-performance](skills/measuring-performance/SKILL.md) | speed | Measure a representative baseline, isolate the bottleneck and change one factor. |
-| [writing-plans](skills/writing-plans/SKILL.md) | plan | Map requirements to acceptance checks. |
-| [test-driven-development](skills/test-driven-development/SKILL.md) | build | Define observable behavior. |
-| [verification-before-completion](skills/verification-before-completion/SKILL.md) | verify | Choose a check that would fail if the claim were false. |
-| [using-superpowers](skills/using-superpowers/SKILL.md) | act | Route by intended outcome. |
+| `human` | "human mode", "ask mode" | Gated to the user: ask before ambiguous or consequential choices, checkpoint before acting. |
+| `agent` | "agent mode", "auto mode" | Fully autonomous within the stated scope (the default): decide reversible details yourself, proceed without asking, stop only for destructive, irreversible, or out-of-scope actions. |
+| `ultra` | "ultra mode", "ultramode", "yolo mode" | Full YOLO: never ask clarifying questions, take the best reversible option, escalate only on irreversible harm or exhausted retries. |
 
-The names using-superpowers and diagnosing-superpowers preserve compatibility with the fork. For a simple task use the short procedure. For an explicit skill request, unfamiliar task, conflicting evidence or repeated failure, read the complete matching skill. Cross-references point to sibling skills in this library.
+A mode phrase may prefix a task ("human mode: fix the failing test") to switch and route in one call. The binary stores the choice in a state file, resolved in this order: `UNIVERSAL_ROUTER_STATE` (exact file path), else `$XDG_CONFIG_HOME/universal-router/state.json`, else `~/.config/universal-router/state.json`. Every new session on the machine reads the same file, so the mode survives hosts and restarts.
 
-## Install
+## Install for your host
 
-### Champion
+There is no per-host code to install. Two steps work everywhere:
 
-Use the [Champion integration](https://github.com/nathwn12/champion). It includes tinypowers.py and the skills directory. The mission planner and reviewer choose their own phase skills. The builder uses the task route. The harness owns tool calls, output contracts and verification.
+1. Put the `universal-router` binary somewhere on the agent's PATH (or reference its absolute path in the skill).
+2. Copy the `universal-router/` skill folder into the directory where your agent discovers skills (for example `~/.claude/skills`, `~/.codex/skills`, `~/.config/muse/skills`, or your host's equivalent), or paste `SKILL.md` into the agent's instructions. A pasted skill without the binary still works through its built-in fallback table, but the binary is what serves full procedures.
 
-### Muse
+The router never grants permission to spawn workers, publish, or delete anything. Explicit user scope, tool restrictions, and output format always outrank it.
 
-The staging script builds a native prompt hook when Go 1.22+ is installed. It uses the standard library, reads the same generated rules as OpenCode, and opens just the selected manual. No server is needed. Without Go, or with TINYPOWERS_PYTHON_ONLY=1 during staging, it installs the Python hook. The presence of preview-roots.txt selects the Python preview policy for prompt handling. Removing the file restores the compiled path.
+## Migrating from tinypowers 1.1.2
 
-Run python stage_muse.py to copy the plugin, hook and library to ~/.config/tinypowers. This updates existing staged files. Validate the printed directory with muse plugins validate. Install that directory with muse plugins install and --scope user. For existing installations run muse plugins update tinypowers. Review the hook, then run muse plugins approve tinypowers:hook:route. Verify with muse plugins inspect tinypowers. Expect 17 skills and one prompt hook. Start a fresh session after changing the manifest.
+Named skills and their manual contents are unchanged (the same 17 manuals, embedded verbatim; rebuild the binary to pick up manual edits). What changed:
 
-For development only, run `python stage_muse.py --dev ../tinypowers-dev` in a trusted checkout. Test its command locally before installation. Each prompt starts isolated Python against the live checkout, so router and procedure edits apply immediately. Any future change there can execute code under your account. Keep the regular staged installation for everyday use. Native catalog changes still need an update. After rule changes run `python export_routes.py` before building or publishing.
+- The hint prefix is `[universal-router/<mode>]` instead of `[tinypowers/<mode>]`.
+- All per-host plugins, hooks, adapters, and generated cards are gone. Remove the old tinypowers plugin or skill copies from your host configuration, then install the binary and the single skill as above.
+- `tinypowers checklist <skill>` still works; `universal-router checklist <skill>` is the new spelling. `TINYPOWERS_OFF=1` and "skip tinypowers" are still honored alongside the new names.
+- The Python module API (`route()`, `procedure()`, `select()`) is replaced by the CLI and `--json` output.
+- The source-preview helper (`context()`) and the Champion-specific `champion_hint()` are dropped. Harnesses that used them should call `--json` and keep owning file access and execution themselves, passing the task on stdin.
 
-### OpenCode v2
-
-Use the repository root as a directory plugin or copy adapters/opencode into the user plugins directory as tinypowers and copy skills into that plugin directory. Install only one copy. The adapter mirrors upstream's dual V1/V2 plugin structure: V2 registers all 17 manuals through skill.transform and routes the latest user message via session hooks; V1 registers the skills path via the config hook and routes via experimental.chat.messages.transform. Where upstream injects its bootstrap, Tinypowers injects the routed hint instead; child-session suppression and dedup follow upstream. Unmatched prompts skip session lookups and card reads. Cards reload when cards.json changes. Regenerate rules and cards with python export_routes.py when changing the router.
-
-### Claude Code
-
-Install through the dev marketplace in .claude-plugin/marketplace.json (marketplace `tinypowers-dev`, plugin `tinypowers`, source `./`):
+## Building and testing
 
 ~~~sh
-claude plugin marketplace add <absolute-path-to-this-checkout>
-claude plugin install tinypowers@tinypowers-dev --scope user
+go build -o universal-router .
+go test ./...
 ~~~
 
-Restart the session so the new hooks load. The in-session equivalents are `/plugin marketplace add <path>` and `/plugin install tinypowers@tinypowers-dev`. The maintainer host has no `claude` binary, so this install path is taken from the marketplace manifest and the hooks are verified by contract (`python check_claude.py`); live Claude sessions remain unverified until run on a host with Claude Code. Confirm flag spelling with `claude plugin --help` on your version.
+Routing decisions are preserved from tinypowers.py: the Go tests port the Python intent cases, and a differential run against the Python router covers the recorded evidence corpus.
 
-At session start, the SessionStart hook injects only the short Tinypowers section of using-superpowers; the full upstream workflow stays on disk in SKILL.md and is read when needed. The UserPromptSubmit hook in hooks.json routes each prompt through adapters/claude using the same generated routes and cards as the other native adapters, so regenerate them with `python export_routes.py` after router changes. A matched prompt gets the compact routed hint; unmatched prompts, questions and 'skip tinypowers' stay silent. `python check_claude.py` verifies this contract. The check is contract-tested and does not require a live claude binary.
+## State file
 
-### Codex
+Autonomy state is one small JSON file: `{"autonomy": "agent", "updated_at": "..."}`. A missing or unreadable file falls back to `agent` instead of failing. Delete the file to reset.
 
-Codex is a first-party host on a skills-only basis, per upstream. The repo ships a local marketplace (`.agents/plugins/marketplace.json`, name `tinypowers-dev`):
+## Go vs Blood: strobe verdict
 
-~~~sh
-codex plugin marketplace add <absolute-path-to-this-checkout>
-codex plugin add tinypowers@tinypowers-dev
-~~~
+A strobe 0.44.1 race (exp_876750, primary run.duration, --pairs auto) between this Go binary (base) and the Blood implementation (head) ended refused (exit code 4, verdict_kind refused, decided=false): strobe ended a descendant process at exit (RunIncomplete) before any timed pair completed, so pairs kept = 0 and launches = 0, and no run.duration or cpu.work medians exist for either side; a Go-vs-Go A/A check refused the same way, so the refusal is a harness/console-host teardown issue with these fast console executables, not a Go/Blood difference. Under the winner rule (Blood primary only if strobe decisively favors Blood; any other outcome keeps Go primary), Go stays primary at the repo root, and the losing Blood implementation is preserved under contenders/blood/.
 
-Verified with codex-cli 0.179 on the maintainer host (17 skills discovered; a live model turn needs `codex login`). Alternatively use the directory plugin with .codex-plugin/plugin.json or expose skills/ as a single tinypowers directory under ~/.codex/skills. Install only one copy. Like upstream, Codex runs no hook: the manifest declares empty hooks (`hooks: {}`) to suppress auto-discovery of the Claude SessionStart hook, and Codex surfaces all 17 skill descriptions natively, so you ask for the named skill or its Quick checklist (`python check_codex.py` verifies this wiring). Portal packages built by scripts/package-codex-plugin.sh omit hook declarations and stay skills-only. A Codex installation does not install a ChatGPT web integration.
+## License
 
-### Other hosts
+MIT. Universal Router is a refactor of tinypowers, itself a fork of Superpowers 7.1.0 by Jesse Vincent. See [LICENSE](LICENSE).
 
-The inherited adapters, docs and test fixtures remain available. [Upstream instructions](docs/UPSTREAM.md) describe the original project and may refer to its packages. First-party hosts are the Champion integration, Muse, OpenCode v1/v2, Claude Code (hooks contract-verified; live session unverified on the maintainer host) and Codex (skills-only; discovery verified, live model turn needs codex login). The remaining inherited adapters and docs (Cursor, Gemini, Pi, Hermes and others) stay available but uncertified.
+## Strobe retry with wrapped blocks
 
-### Tinypowers and super-agency
-
-Tinypowers decides the workflow how: which skill or procedure applies, delivered as a compact routed hint. Super-agency decides the specialist who: it prepares briefs and, when authorized, dispatches manager and leaf fleets.
-
-- Tinypowers never grants spawn permission. Super-agency authorization and user scope govern delegation, and the combined fleet cap counts lead, managers and leaves against one budget.
-- Both honor silent negatives: 'skip tinypowers' keeps Tinypowers silent and routing no orchestration, and 'no delegation' or 'do not spawn' means super-agency does not dispatch.
-- On OpenCode, where both hints share one user message, each adapter excludes the other's hint parts before routing, so neither hint can flip the other's decision. Measured combined hint maximum in QA: 534 bytes.
-- Explicit user scope, format and permissions outrank both.
-
-## Source preview
-
-Only enable for a project whose root source files may be sent to the model.
-For Muse put one absolute workspace root per line in
-~/.config/tinypowers/preview-roots.txt. Remove the entry to revert.
-For other callers use context(task, root, trusted=True) after authorization.
-For debug and review only, one named top-level source file up to 2048 bytes
-can ride along with the prompt. File type, link, size and sensitive-pattern
-filters are conservative heuristics. They cannot reliably detect every secret.
-Never allowlist an untrusted project or a directory containing private data.
-
-## Validation
-
-Run python -m unittest test_routes, python check_muse.py, python check_opencode.py, python check_codex.py, python check_claude.py (verifies the Claude SessionStart short-only injection and UserPromptSubmit routing contract; contract-tested, no live claude binary required) and python check_lossless.py <upstream-dir> (verifies lossless skill content against the named upstream checkout) from this directory. The tests cover routing, native registration, bypasses, previews, and host parity. See [benchmarks](BENCHMARKS.md) for the measured scope.
-
-Original work copyright Jesse Vincent, 2025. See [MIT license](LICENSE).
+The single-spawn race above was refused (RunIncomplete, exit 4; the A/A sanity refused identically). Retry with each side wrapped in a 30-spawn loop decided the comparison: verdict_kind worse for Blood, decided=true, confidence 0.984375, n=8 pairs, block medians Go 363.6ms vs Blood 686.7ms per 30 spawns (run.duration; relative estimate 0.902, CI 0.784-0.982). Direct alternating timing agreed (Go median 11.431ms vs Blood 23.034ms per spawn). Blood is not faster on this host; Go stays primary. Race JSON retained as race2.json with the benchmark record.

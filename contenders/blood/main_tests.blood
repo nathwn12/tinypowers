@@ -1,0 +1,18 @@
+namespace universal_router
+
+test "autonomy persistence round trip" {
+    provide { std.sys.MemFs, std.sys.Env.Test } {
+        std.sys.Env.Test.set("UNIVERSAL_ROUTER_STATE", "state.json")
+        assert load_autonomy() == "agent"
+        assert save_autonomy("human")
+        assert load_autonomy() == "human"
+        assert save_autonomy("ultra")
+        assert load_autonomy() == "ultra"
+        std.sys.write_text("state.json", "not json")?
+        assert load_autonomy() == "agent"
+        std.sys.write_text("state.json", "{\"autonomy\":\"turbo\"}")?
+        assert load_autonomy() == "agent"
+        std.sys.write_text("state.json", "{\"autonomy\":\"human\"}")?
+        assert load_autonomy() == "human"
+    }
+}

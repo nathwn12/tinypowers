@@ -1,8 +1,0 @@
-{"i": 0, "arm": "base", "seconds": 25.435, "answer": "def contains(lo,hi,x):\n    return lo <= x < hi\n", "ok": true, "rc": 0}
-{"i": 0, "arm": "tiny", "seconds": 27.287, "answer": "def contains(lo,hi,x):\n    return lo <= x < hi\n", "ok": true, "rc": 0}
-{"i": 1, "arm": "tiny", "seconds": 19.275, "answer": "def mean(xs):\n    return sum(xs)/len(xs)\n", "ok": true, "rc": 0}
-{"i": 1, "arm": "base", "seconds": 19.424, "answer": "def mean(xs):\n    return sum(xs)/len(xs)\n", "ok": true, "rc": 0}
-{"i": 2, "arm": "base", "seconds": 32.543, "answer": "def clamp(x):\n    return max(0,min(100,x))\n", "ok": true, "rc": 0}
-{"i": 2, "arm": "tiny", "seconds": 19.574, "answer": "def clamp(x):\n    return min(100,max(0,x))\n", "ok": true, "rc": 0}
-{"i": 3, "arm": "tiny", "seconds": 22.344, "answer": "def unique(xs):\n    return list(dict.fromkeys(xs))\n", "ok": true, "rc": 0}
-{"i": 3, "arm": "base", "seconds": 19.375, "answer": "def unique(xs):\n    return list(dict.fromkeys(xs))\n", "ok": true, "rc": 0}

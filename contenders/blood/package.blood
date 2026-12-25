@@ -1,0 +1,6 @@
+Package {
+    name: "universal-router"
+    version: "0.1.0"
+    entry: "universal_router.main"
+    deps: [Dep { name: "regex", source: .Blood }]
+}

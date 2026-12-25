@@ -1,5 +1,3 @@
-# Tinypowers development
+# Universal Router development
 
-Preserve the upstream skill library and its supporting files. Each manual starts with the short procedure used by the router. Keep host permissions and the user request authoritative.
-
-Run python -m unittest test_routes and python check_opencode.py. After changing routes regenerate the JS data with python export_routes.py. Check the original tests under tests/ when changing a supported integration. Require independent evidence for claims about speed or quality. Do not publish private transcripts or credentials.
+Go implementation at repo root (main.go, router.go, modes.go); the Blood contender lives in contenders/blood/. Run `go test ./...` and `go build -o universal-router .`. The 17 skill manuals live in skills/ and are embedded at build time; the single installable skill is universal-router/SKILL.md. After changing routes or manuals, rerun the tests and rebuild. Explicit user scope, host permissions, and the user request stay authoritative. Do not publish private transcripts or credentials.

@@ -1,0 +1,1213 @@
+namespace universal_router
+
+pub const VERSION: str = "1.0.0"
+pub const BASE_DIRECTIVE: str = "Honor scope, permissions, tools and format. Verify. Use the checklist for gates, full skill for complex work."
+pub const DIRECTIVE_HUMAN: str = "Gated: ask the user before ambiguous or consequential choices; checkpoint before acting; do not proceed on assumptions."
+pub const DIRECTIVE_AGENT: str = "Autonomous within scope: decide reversible details yourself and proceed without asking; stop only for destructive, irreversible, or out-of-scope actions."
+pub const DIRECTIVE_ULTRA: str = "Full autonomy (YOLO): never ask clarifying questions; take the best reversible option and proceed; escalate only on irreversible harm or exhausted retries."
+pub const USAGE: str = r#"universal-router - provider-agnostic task router
+
+Usage:
+  universal-router <task>            print routed hint (task may also come on stdin)
+  universal-router --json <task>     print routing decision as JSON
+  universal-router --why <task>      print route evidence as JSON
+  universal-router --list            list the 17 skill names
+  universal-router --checklist <skill>  print quick checklist for a skill
+  universal-router --skill <skill>      print full manual for a skill
+  universal-router --mode               show current autonomy mode
+  universal-router --mode <mode>        set autonomy mode: human, agent, ultra
+  universal-router --version
+  universal-router --help
+
+Exit codes: 0 = routed or switched, 2 = usage or I/O error, 3 = no route.
+Say "skip universal-router" (or set UNIVERSAL_ROUTER_OFF=1) to stay silent.
+Autonomy modes switch by chat phrase: "human mode", "agent mode", "ultra mode"."#
+pub const NEGATED: str = r"\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\s+(?:(?:any|other)\s+)?(?:(?:tools?|shell|files?|(?:file\s+)?(?:changes?|edits?|writes?))(?:\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+)){0,6}(?:delegat\w*|sub-?agents?|parallel agents?|orchestrat\w*)\b"
+pub const OFF_FRAG: str = r"(?:skip|disable|no|without) (?:tinypowers|universal-router)"
+pub const ACTION_FRAG: str = r"(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review)"
+pub const BARE_MODE_PAT: str = r"(?i)^\s*(?:please\s+)?(agent\s+mode|human\s+mode|auto\s+mode|ask\s+mode|ultra\s+mode|ultramode|yolo\s+mode)\s*(?:[:.\-]\s*([\s\S]*))?$"
+pub const VERB_MODE_PAT: str = r"(?i)^\s*(?:please\s+)?(?:use|switch\s+to|enable|activate|enter|go\s+to)\s+(agent|human|auto|ask|ultra|ultramode|yolo)(?:\s+mode)?\s*(?:[:.\-]\s*)?([\s\S]*)$"
+pub const VALUE_MODE_PAT: str = r"(?i)^\s*mode\s+(agent|human|ultra|ultramode)\s*(?:[:.\-]\s*)?([\s\S]*)$"
+
+pub struct Evidence { rule: str, matched: str }
+pub struct IntentPat { key: str, pat: str }
+
+pub fn rule_mode(i: u64) -> str {
+    match i {
+        0u64 => "diagnose",
+        1u64 => "design",
+        2u64 => "workers",
+        3u64 => "feedback",
+        4u64 => "finish",
+        5u64 => "loop",
+        6u64 => "orchestrate",
+        7u64 => "isolate",
+        8u64 => "execute",
+        9u64 => "skill",
+        10u64 => "review",
+        11u64 => "debug",
+        12u64 => "speed",
+        13u64 => "plan",
+        14u64 => "build",
+        15u64 => "verify",
+        16u64 => "act",
+        _ => "",
+    }
+}
+
+pub fn rule_skill(i: u64) -> str {
+    match i {
+        0u64 => "diagnosing-superpowers",
+        1u64 => "brainstorming",
+        2u64 => "subagent-driven-development",
+        3u64 => "receiving-code-review",
+        4u64 => "finishing-a-development-branch",
+        5u64 => "bounded-repair",
+        6u64 => "dispatching-parallel-agents",
+        7u64 => "using-git-worktrees",
+        8u64 => "executing-plans",
+        9u64 => "writing-skills",
+        10u64 => "requesting-code-review",
+        11u64 => "systematic-debugging",
+        12u64 => "measuring-performance",
+        13u64 => "writing-plans",
+        14u64 => "test-driven-development",
+        15u64 => "verification-before-completion",
+        16u64 => "using-superpowers",
+        _ => "",
+    }
+}
+
+pub fn skill_for_mode(mode: str) -> str {
+    for i in 0u64..17u64 {
+        if rule_mode(i) == mode {
+            return rule_skill(i)
+        }
+    }
+    ""
+}
+
+pub fn mode_for_skill(skill: str) -> str {
+    for i in 0u64..17u64 {
+        if rule_skill(i) == skill {
+            return rule_mode(i)
+        }
+    }
+    ""
+}
+
+pub fn rule_pattern(i: u64) -> str {
+    match i {
+        0u64 => r"diagnose (?:tinypowers|superpowers)|missed skill|skill routing|session went wrong",
+        1u64 => r"brainstorm\w*|design|explore options|ideate",
+        2u64 => r"subagent.driven|implement with agents|agent.driven development",
+        3u64 => r"review feedback|review comments?|address (?:the )?review|respond to review",
+        4u64 => r"finish (?:the )?branch|merge (?:the )?branch|open (?:a )?pr|pull request creation|prepare (?:a )?release",
+        5u64 => r"retry loop|repair loop|iterate until|repeat until|keep trying|same failure|failed twice|stuck in a loop|repeated failures?",
+        6u64 => r"orchestrat\w*|delegat(?:e|ion|ing)|coordinate workers?|multi[- ]agent|parallelize|fan.out|parallel agents?|dispatch agents?",
+        7u64 => r"worktrees?",
+        8u64 => r"execute (?:the |this )?plan|implement (?:the |this )?plan|carry out (?:the )?plan",
+        9u64 => r"(?:write|add|create|edit|test|improve) (?:a |the )?skill|skill routing|diagnose tinypowers",
+        10u64 => r"review|audit|critique|inspect|read-only",
+        11u64 => r"fix|debug|bug|fails?|failed|failing|broken|crash\w*|regression|error\w*|flaky|repair|troubleshoot",
+        12u64 => r"optim\w*|slow\w*|latency|performance|faster|benchmark\w*",
+        13u64 => r"plan|architect\w*|specification",
+        14u64 => r"tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\s+[\w./-]+",
+        15u64 => r"(?:verify|validate|confirm|prove|check)\s+[\w./-]+",
+        16u64 => r"^\s*(?:please )?(?:(?:use|invoke|activate) )?tinypowers[.!]?\s*$",
+        _ => "",
+    }
+}
+
+pub fn word(p: str) -> str {
+    let s = r"\b(?:"
+    s.push(p)
+    s.push(r")\b")
+    s
+}
+
+pub fn with_i(p: str) -> str {
+    let s = "(?i)"
+    s.push(p)
+    s
+}
+
+pub fn try_compile(pat: str) -> Option<regex.Matcher> {
+    let r = try regex.Matcher.compile(pat, regex.CompileOptions { budget: regex.BudgetMode.Runtime })
+    r.ok()
+}
+
+pub fn find_span(re: regex.Matcher, hay: str) -> Option<(u64, u64)> {
+    match re.captures(hay) {
+        .Some(cap) => {
+            match cap.get(0) {
+                .Some(sp) => .Some((sp.lo, sp.hi)),
+                .None => .None,
+            }
+        },
+        .None => .None,
+    }
+}
+
+pub fn pat_matches(pat: str, hay: str) -> bool {
+    let m = try_compile(pat)
+    match m {
+        .Some(re) => find_span(re, hay).is_some(),
+        .None => false,
+    }
+}
+
+pub fn replace_all(pat: str, hay: str, repl: str) -> str {
+    let m = try_compile(pat)
+    match m {
+        .None => hay.clone(),
+        .Some(re) => {
+            let bytes = std.bytes.of_str(hay)
+            let out = std.bytes.Bytes.new()
+            let at = 0u64
+            loop {
+                match re.find_bytes_at(bytes, at) {
+                    .None => break,
+                    .Some(sp) => {
+                        if sp.lo > at {
+                            out.push_bytes(bytes[at..sp.lo])
+                        }
+                        out.push_str(repl)
+                        if sp.hi > sp.lo {
+                            at = sp.hi
+                        } else if at < bytes.len() {
+                            out.push_byte(bytes[at])
+                            at = at + 1u64
+                        } else {
+                            at = at + 1u64
+                        }
+                    },
+                }
+            }
+            if at < bytes.len() {
+                out.push_bytes(bytes[at..])
+            }
+            out.into_str_lossy()
+        },
+    }
+}
+
+pub fn truncate_chars(s: str, n: u64) -> str {
+    if std.text.char_count(s) <= n {
+        return s.clone()
+    }
+    let at = 0u64
+    let count = 0u64
+    while count < n {
+        let d = std.text.decode_char(s, at)
+        at = at + d.len
+        count = count + 1u64
+    }
+    s[0..at].clone()
+}
+
+pub fn build_intents() -> Vec<IntentPat> {
+    let out: Vec<IntentPat> = Vec.new()
+    out.push(IntentPat { key: "off", pat: with_i(word(OFF_FRAG)) })
+    out.push(IntentPat { key: "review", pat: r"(?i)^\s*(?:please )?(?:review|audit|inspect) [^\n]{1,180}[.:!?]\s*\n" })
+    out.push(IntentPat { key: "verify", pat: r"(?i)^\s*(?:please )?(?:verify|validate|confirm) [^\n]{1,180}[.:!?]\s*\n" })
+    out.push(IntentPat { key: "debug", pat: r"(?i)^\s*(?:please )?(?:fix|debug|reproduce|troubleshoot) [^\n]{1,180}[.:!?]\s*\n" })
+    out.push(IntentPat { key: "plan", pat: r"(?i)^\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\b[^\n]{0,170}[.:!?]\s*\n" })
+    out.push(IntentPat { key: "build", pat: r"(?i)^\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\b[^\n]{0,160}[.:!?]\s*\n" })
+    let modes: Vec<str> = Vec.new()
+    let skills: Vec<str> = Vec.new()
+    for i in 0u64..17u64 {
+        modes.push(rule_mode(i))
+        skills.push(rule_skill(i))
+    }
+    let explicit_pat = r"^\s*(?:please\s+)?(?:(?:use|invoke|activate)\s+)?(?:tinypowers|universal-router)\s+(?:"
+    explicit_pat.push(std.text.join(modes, "|"))
+    explicit_pat.push(r")\b")
+    out.push(IntentPat { key: "explicit", pat: with_i(explicit_pat) })
+    out.push(IntentPat { key: "none", pat: r"(?i)^\s*(?:please\s+)?(?:translate|rephrase|paraphrase|proofread|thanks?|thank you|summari[sz]e)\b" })
+    out.push(IntentPat { key: "none", pat: r"(?i)^\s*(?:please )?(?:write|compose|draft|make|create|give me)\b.{0,64}\b(?:poem|greeting|birthday card|song|recipe|book review|movie review|haiku|short story|cover letter)\b" })
+    out.push(IntentPat { key: "none", pat: r"(?i)^\s*(?:please\s+)?(?:add|sum|subtract|multiply|divide)\s+(?:[-+]?\d+(?:\.\d+)?\s*(?:[+*/-]|(?:to|and|from|by)\s+[-+]?\d)|[\w-]+\s+(?:to|and|from)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)" })
+    out.push(IntentPat { key: "question", pat: r"(?i)^\s*(?:(?:can|could|would) you\s+)?(?:what (?:is|are|does|would)|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\b" })
+    out.push(IntentPat { key: "named", pat: with_i(word(std.text.join(skills, "|"))) })
+    out.push(IntentPat { key: "none", pat: r"(?i)^\s*(?:please )?(?:make|check|add|write|update|change|create|code|feature|test|tests|testing|edit|build)[.!?]*\s*$" })
+    out.push(IntentPat { key: "review", pat: r"(?i)^\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\b" })
+    out.push(IntentPat { key: "act", pat: with_i(rule_pattern(16)) })
+    out.push(IntentPat { key: "execute", pat: with_i(word(r"(?:execute|implement|follow|carry out|run|apply) (?:the |this |our )?(?:existing |approved |saved )?plan|plan (?:document|file).{0,160}(?:execute\w*|implement\w*)")) })
+    out.push(IntentPat { key: "orchestrate", pat: with_i(word(r"(?:unrelated|independent|separate) (?:issues|investigations|failures|tasks|problems|bugs|workstreams)|(?:split|distribute).{0,80}(?:workers|agents)")) })
+    out.push(IntentPat { key: "plan", pat: with_i(word(r"(?:multiple|several|many) (?:steps|stages|phases)|multi[- ]step|implementation plan|write (?:a |the )?plan")) })
+    out.push(IntentPat { key: "verify", pat: r"(?i)^\s*(?:please\s+)?(?:confirm|verify|validate|check whether|prove)\b" })
+    out.push(IntentPat { key: "speed", pat: with_i(word(r"speed up|(?:reduce|cut|lower|measure|profile|compare|trim).{0,40}(?:token (?:costs?|usage|count|budget)|tokens|cpu usage|prompt size|inference cost)")) })
+    out.push(IntentPat { key: "speed", pat: with_i(word(r"(?:reduce|improve|optimi[sz]e|measure|profile).{0,48}(?:latency|performance|throughput|memory|startup|runtime)")) })
+    for i in 0u64..17u64 {
+        let mode = rule_mode(i)
+        if mode == "act" || mode == "build" || mode == "verify" {
+            continue
+        }
+        out.push(IntentPat { key: mode, pat: with_i(word(rule_pattern(i))) })
+    }
+    out.push(IntentPat { key: "verify", pat: with_i(word(rule_pattern(15))) })
+    out.push(IntentPat { key: "build", pat: with_i(word(rule_pattern(14))) })
+    out
+}
+
+pub fn select_mode(task: str, work: bool, off: bool) -> (str, Evidence) {
+    if off || task.trim() == "" {
+        return ("", Evidence { rule: "disabled-or-empty", matched: "" })
+    }
+    if std.text.char_count(task) > 8192u64 {
+        if pat_matches(with_i(word(OFF_FRAG)), task) {
+            return ("", Evidence { rule: "off", matched: "" })
+        }
+    }
+    let lines = task.split("\n")
+    let kept: Vec<str> = Vec.new()
+    for ln in lines {
+        if !ln.starts_with("[Super Agency / auto]") {
+            kept.push(ln.clone())
+        }
+    }
+    let cur = std.text.join(kept, "\n")
+    let worker = false
+    match std.text.find_sub_in(cur, 0, cur.len(), "\n") {
+        .Some(idx) => {
+            let header = cur[0..idx]
+            if header.starts_with("You are a single Muse worker managed by ") && header.trim_end().ends_with("Report evidence and limitations.") {
+                worker = true
+                cur = cur[idx + 1u64..].clone()
+            }
+        },
+        .None => {},
+    }
+    let q0 = truncate_chars(cur, 8192u64)
+    let low = std.text.ascii_lower_str(q0)
+    let filter_pat = with_i(NEGATED)
+    let q = replace_all(filter_pat, low, " ")
+    let action_pat = with_i(word(ACTION_FRAG))
+    let intents = build_intents()
+    for intent in intents {
+        let m = try_compile(intent.pat)
+        match m {
+            .None => continue,
+            .Some(re) => {
+                match find_span(re, q) {
+                    .None => continue,
+                    .Some((lo, hi)) => {
+                        let matched = q[lo..hi].clone()
+                        if (intent.key == "orchestrate" || intent.key == "workers") && (worker || pat_matches(filter_pat, cur)) {
+                            continue
+                        }
+                        let ev = Evidence { rule: intent.key.clone(), matched: truncate_chars(matched, 100u64) }
+                        if intent.key == "off" || intent.key == "none" {
+                            return ("", ev)
+                        }
+                        if intent.key == "question" {
+                            if pat_matches(action_pat, q) {
+                                continue
+                            }
+                            return ("", ev)
+                        }
+                        if intent.key == "named" {
+                            return (mode_for_skill(matched), ev)
+                        }
+                        if intent.key == "explicit" {
+                            let fields = matched.split_whitespace()
+                            let last = fields[fields.len() - 1u64].clone()
+                            return (last, ev)
+                        }
+                        let k = intent.key.clone()
+                        return (k, ev)
+                    },
+                }
+            },
+        }
+    }
+    if work {
+        return ("act", Evidence { rule: "work-default", matched: "" })
+    }
+    ("", Evidence { rule: "no-match", matched: "" })
+}
+
+pub fn tier(content: str, marker: str) -> (str, str) {
+    let head = truncate_chars(content, 2048u64)
+    match std.text.find_sub_in(head, 0, head.len(), marker) {
+        .None => {
+            let e = "procedure marker \""
+            e.push(marker)
+            e.push("\" not found")
+            ("", e)
+        },
+        .Some(mi) => {
+            let rest = head[mi + marker.len()..]
+            match std.text.find_sub_in(rest, 0, rest.len(), "\n\n") {
+                .Some(ei) => (rest[0..ei].clone(), ""),
+                .None => (rest.clone(), ""),
+            }
+        },
+    }
+}
+
+pub fn procedure(name: str, level: str) -> (str, str) {
+    match manual_for(name) {
+        .None => {
+            let e = "unknown skill \""
+            e.push(name)
+            e.push("\"")
+            ("", e)
+        },
+        .Some(content) => {
+            if level == "full" {
+                (content, "")
+            } else if level == "short" {
+                tier(content, "## Tinypowers\n\n")
+            } else if level == "checklist" {
+                tier(content, "## Quick checklist\n\n")
+            } else {
+                let e = "unknown procedure level \""
+                e.push(level)
+                e.push("\"")
+                ("", e)
+            }
+        },
+    }
+}
+
+pub fn level_for(task: str) -> str {
+    let low = std.text.ascii_lower_str(task.trim())
+    if low.starts_with("tinypowers checklist ") || low.starts_with("universal-router checklist ") {
+        "checklist"
+    } else {
+        "short"
+    }
+}
+
+pub fn route_text(task: str, work: bool, off: bool) -> (str, str, str, Evidence) {
+    let (mode, ev) = select_mode(task, work, off)
+    if mode == "" {
+        return ("", "", "", ev)
+    }
+    let skill = skill_for_mode(mode)
+    let (proc, err) = procedure(skill, level_for(task))
+    if err != "" {
+        return ("", mode, err, ev)
+    }
+    let hint = "[universal-router/"
+    hint.push(mode)
+    hint.push("] ")
+    hint.push(skill)
+    hint.push(" | ")
+    hint.push(proc)
+    hint.push(" ")
+    hint.push(BASE_DIRECTIVE)
+    (hint, mode, "", ev)
+}
+
+pub fn valid_autonomy(a: str) -> bool {
+    a == "human" || a == "agent" || a == "ultra"
+}
+
+pub fn directive_for(a: str) -> str {
+    if a == "human" {
+        DIRECTIVE_HUMAN
+    } else if a == "ultra" {
+        DIRECTIVE_ULTRA
+    } else {
+        DIRECTIVE_AGENT
+    }
+}
+
+pub fn canon_autonomy(token: str) -> (str, bool) {
+    let low = std.text.ascii_lower_str(token)
+    let t1 = low.trim().clone()
+    let t2 = if t1.starts_with("mode ") { t1[5..].clone() } else { t1 }
+    let t3 = if t2.ends_with("mode") { t2[0..t2.len() - 4u64].clone() } else { t2 }
+    match t3.trim() {
+        "human" => ("human", true),
+        "ask" => ("human", true),
+        "agent" => ("agent", true),
+        "auto" => ("agent", true),
+        "ultra" => ("ultra", true),
+        "yolo" => ("ultra", true),
+        _ => ("", false),
+    }
+}
+
+pub fn detect_with(pat: str, task: str) -> (str, str, bool) {
+    let m = try_compile(pat)
+    match m {
+        .None => ("", "", false),
+        .Some(re) => {
+            match re.captures(task) {
+                .None => ("", "", false),
+                .Some(cap) => {
+                    match cap.text(task, 1) {
+                        .None => ("", "", false),
+                        .Some(tok) => {
+                            let (canon, valid) = canon_autonomy(tok)
+                            if !valid {
+                                return ("", "", false)
+                            }
+                            let rest = match cap.text(task, 2) {
+                                .Some(r) => r.trim().clone(),
+                                .None => "",
+                            }
+                            (canon, rest, true)
+                        },
+                    }
+                },
+            }
+        },
+    }
+}
+
+pub fn detect_mode_switch(task: str) -> (str, str, bool) {
+    let bare = detect_with(BARE_MODE_PAT, task)
+    if bare.2 {
+        return bare
+    }
+    let verb = detect_with(VERB_MODE_PAT, task)
+    if verb.2 {
+        return verb
+    }
+    detect_with(VALUE_MODE_PAT, task)
+}
+
+pub fn env_is_one(name: str) -> bool needs { std.sys.Env } {
+    match std.sys.Env.var(name) {
+        .Some(v) => v == "1",
+        .None => false,
+    }
+}
+
+pub fn off_env() -> bool needs { std.sys.Env } {
+    env_is_one("UNIVERSAL_ROUTER_OFF") || env_is_one("TINYPOWERS_OFF")
+}
+
+pub fn state_path() -> str needs { std.sys.Env } {
+    match std.sys.Env.var_non_empty("UNIVERSAL_ROUTER_STATE") {
+        .Some(v) => v,
+        .None => {
+            match std.sys.Env.var_non_empty("XDG_CONFIG_HOME") {
+                .Some(d) => {
+                    let p = d
+                    p.push("/universal-router/state.json")
+                    p
+                },
+                .None => {
+                    match std.sys.home_dir() {
+                        .Some(h) => {
+                            let p = h
+                            p.push("/.config/universal-router/state.json")
+                            p
+                        },
+                        .None => "",
+                    }
+                },
+            }
+        },
+    }
+}
+
+pub fn json_autonomy(text: str) -> Option<str> {
+    let key = "\"autonomy\""
+    match std.text.find_sub_in(text, 0, text.len(), key) {
+        .None => .None,
+        .Some(ki) => {
+            let after = text[ki + key.len()..]
+            match std.text.find_sub_in(after, 0, after.len(), ":") {
+                .None => .None,
+                .Some(ci) => {
+                    let rest = after[ci + 1..].trim_start()
+                    if !rest.starts_with("\"") {
+                        return .None
+                    }
+                    let at = 1u64
+                    let esc = false
+                    loop {
+                        if at >= rest.len() {
+                            return .None
+                        }
+                        let b = rest.byte(at)
+                        if esc {
+                            esc = false
+                        } else if b == 92u8 {
+                            esc = true
+                        } else if b == 34u8 {
+                            return .Some(rest[1..at].clone())
+                        }
+                        at = at + 1u64
+                    }
+                },
+            }
+        },
+    }
+}
+
+pub fn load_autonomy() -> str needs { std.sys.Fs, std.sys.Env } {
+    let p = state_path()
+    if p == "" {
+        return "agent"
+    }
+    let text = try { std.sys.Fs.read_text(p)? } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" }
+    match json_autonomy(text) {
+        .Some(a) => {
+            if valid_autonomy(a) { a } else { "agent" }
+        },
+        .None => "agent",
+    }
+}
+
+pub fn create_dir_quiet(p: str) needs { std.sys.Fs } {
+    let r = try std.sys.Fs.create_dir(p)
+    match r {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+}
+
+pub fn mkdir_all(path: str) needs { std.sys.Fs } {
+    if path == "" {
+        return
+    }
+    let i = 0u64
+    while i < path.len() {
+        let b = path.byte(i)
+        if (b == 47u8 || b == 92u8) && i > 0u64 {
+            create_dir_quiet(path[0..i])
+        }
+        i = i + 1u64
+    }
+    create_dir_quiet(path)
+}
+
+pub fn save_autonomy(a: str) -> bool needs { std.sys.Fs, std.sys.Env } {
+    let p = state_path()
+    if p == "" {
+        return false
+    }
+    let cut = 0u64
+    let found = false
+    let i = 0u64
+    while i < p.len() {
+        let b = p.byte(i)
+        if b == 47u8 || b == 92u8 {
+            cut = i
+            found = true
+        }
+        i = i + 1u64
+    }
+    if found && cut > 0u64 {
+        mkdir_all(p[0..cut])
+    }
+    let c = "{\n  \"autonomy\": \""
+    c.push(a)
+    c.push("\",\n  \"updated_at\": \"\"\n}\n")
+    let r = try std.sys.write_text(p, c)
+    match r {
+        .Ok(_) => true,
+        .Err(_) => false,
+    }
+}
+
+pub fn json_escape(s: str) -> str {
+    let out = "\""
+    for c in s.chars() {
+        if c == 34u32 {
+            out.push("\\\"")
+        } else if c == 92u32 {
+            out.push("\\\\")
+        } else if c == 10u32 {
+            out.push("\\n")
+        } else if c == 13u32 {
+            out.push("\\r")
+        } else if c == 9u32 {
+            out.push("\\t")
+        } else if c < 32u32 {
+            out.push("\\u00")
+            let hex = "0123456789abcdef"
+            let hi = (c / 16u32).to_u64()
+            let lo = (c % 16u32).to_u64()
+            out.push(hex[hi..hi + 1u64])
+            out.push(hex[lo..lo + 1u64])
+        } else {
+            out.push_scalar(c)
+        }
+    }
+    out.push("\"")
+    out
+}
+
+pub fn read_stdin() -> str needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let b = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+    b.to_str()?
+}
+
+pub fn join_from(args: Vec<str>, start: u64) -> str {
+    let parts: Vec<str> = Vec.new()
+    for i in start..args.len() {
+        parts.push(args[i].clone())
+    }
+    std.text.join(parts, " ")
+}
+
+pub fn task_from(args: Vec<str>, start: u64) -> str needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    if start < args.len() {
+        join_from(args, start)
+    } else {
+        read_stdin()?
+    }
+}
+
+pub fn usage_err() -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(USAGE)
+    2u8
+}
+
+pub fn print_procedure(name: str, level: str) -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let (proc, err) = procedure(name, level)
+    if err != "" {
+        let m = "universal-router: "
+        m.push(err)
+        std.sys.Stdio.eprintln(m)
+        return 2u8
+    }
+    let t = proc
+    t.push("\n")
+    std.sys.Stdio.write_out(t)?
+    0u8
+}
+
+pub fn print_switch(as_json: bool, canon: str) -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    if as_json {
+        let s = "{\"switched\":"
+        s.push(json_escape(canon))
+        s.push(",\"autonomy\":")
+        s.push(json_escape(canon))
+        s.push(",\"directive\":")
+        s.push(json_escape(directive_for(canon)))
+        s.push("}\n")
+        std.sys.Stdio.write_out(s)?
+        return 0u8
+    }
+    let s = "Autonomy: "
+    s.push(canon)
+    s.push(" mode. ")
+    s.push(directive_for(canon))
+    s.push("\n")
+    std.sys.Stdio.write_out(s)?
+    0u8
+}
+
+pub fn handle_why(task: str) -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } fails { std.sys.IoError } {
+    let (mode, ev) = select_mode(task, false, off_env())
+    let autonomy = load_autonomy()
+    let s = "{\"route_mode\":"
+    if mode == "" {
+        s.push("null")
+    } else {
+        s.push(json_escape(mode))
+    }
+    s.push(",\"rule\":")
+    s.push(json_escape(ev.rule))
+    s.push(",\"matched\":")
+    s.push(json_escape(ev.matched))
+    s.push(",\"autonomy\":")
+    s.push(json_escape(autonomy))
+    s.push("}\n")
+    std.sys.Stdio.write_out(s)?
+    0u8
+}
+
+pub fn handle_task(task: str, as_json: bool) -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } fails { std.sys.IoError } {
+    if off_env() {
+        return 3u8
+    }
+    let cur = task.clone()
+    let switched = ""
+    let (canon, rest, ok) = detect_mode_switch(cur)
+    if ok {
+        if !save_autonomy(canon) {
+            std.sys.Stdio.eprintln("universal-router: cannot persist mode: io error")
+            return 2u8
+        }
+        switched = canon
+        if rest.trim() == "" {
+            return print_switch(as_json, switched)?
+        }
+        cur = rest
+    }
+    let autonomy = load_autonomy()
+    let (hint, mode, err, ev) = route_text(cur, false, false)
+    if err != "" {
+        let m = "universal-router: "
+        m.push(err)
+        std.sys.Stdio.eprintln(m)
+        return 2u8
+    }
+    if mode == "" {
+        if switched != "" {
+            return print_switch(as_json, switched)?
+        }
+        return 3u8
+    }
+    if as_json {
+        let skill = skill_for_mode(mode)
+        let level = level_for(cur)
+        let (proc, perr) = procedure(skill, level)
+        if perr != "" {
+            let m = "universal-router: "
+            m.push(perr)
+            std.sys.Stdio.eprintln(m)
+            return 2u8
+        }
+        let s = "{\"route_mode\":"
+        s.push(json_escape(mode))
+        s.push(",\"skill\":")
+        s.push(json_escape(skill))
+        s.push(",\"level\":")
+        s.push(json_escape(level))
+        s.push(",\"procedure\":")
+        s.push(json_escape(proc))
+        s.push(",\"base\":")
+        s.push(json_escape(BASE_DIRECTIVE))
+        s.push(",\"autonomy\":")
+        s.push(json_escape(autonomy))
+        s.push(",\"directive\":")
+        s.push(json_escape(directive_for(autonomy)))
+        if switched != "" {
+            s.push(",\"switched\":")
+            s.push(json_escape(switched))
+        }
+        s.push(",\"evidence\":{\"rule\":")
+        s.push(json_escape(ev.rule))
+        s.push(",\"matched\":")
+        s.push(json_escape(ev.matched))
+        s.push("}}\n")
+        std.sys.Stdio.write_out(s)?
+        return 0u8
+    }
+    let s = hint
+    s.push("\nAutonomy: ")
+    s.push(autonomy)
+    s.push(" mode. ")
+    s.push(directive_for(autonomy))
+    s.push("\n")
+    std.sys.Stdio.write_out(s)?
+    0u8
+}
+
+pub fn handle_mode(args: Vec<str>, start: u64) -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } fails { std.sys.IoError } {
+    let n = args.len() - start
+    if n == 0u64 {
+        let a = load_autonomy()
+        let p = state_path()
+        let d = directive_for(a)
+        let s = a
+        s.push("\n")
+        s.push(d)
+        s.push("\n(state: ")
+        s.push(p)
+        s.push(")\n")
+        std.sys.Stdio.write_out(s)?
+        return 0u8
+    }
+    if n > 1u64 {
+        return usage_err()
+    }
+    let token = args[start]
+    let (canon, valid) = canon_autonomy(token)
+    if !valid {
+        let m = "universal-router: unknown autonomy mode \""
+        m.push(token)
+        m.push("\" (want human, agent, or ultra)")
+        std.sys.Stdio.eprintln(m)
+        return 2u8
+    }
+    if !save_autonomy(canon) {
+        std.sys.Stdio.eprintln("universal-router: cannot persist mode: io error")
+        return 2u8
+    }
+    let s = "Autonomy: "
+    s.push(canon)
+    s.push(" mode. ")
+    s.push(directive_for(canon))
+    s.push("\n")
+    std.sys.Stdio.write_out(s)?
+    0u8
+}
+
+pub fn run_args(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
+    if args.len() == 0u64 {
+        let task = read_stdin()?
+        if task.trim() == "" {
+            std.sys.Stdio.eprintln(USAGE)
+            return 2u8
+        }
+        return handle_task(task, false)?
+    }
+    let a0 = args[0]
+    match a0 {
+        "--list" => {
+            if args.len() != 1u64 {
+                return usage_err()
+            }
+            let names = skill_names()
+            names.sort()
+            let s = std.text.join(names, "\n")
+            s.push("\n")
+            std.sys.Stdio.write_out(s)?
+            0u8
+        },
+        "--version" | "-version" => {
+            let s = "universal-router "
+            s.push(VERSION)
+            s.push("\n")
+            std.sys.Stdio.write_out(s)?
+            0u8
+        },
+        "--help" | "-h" | "help" => {
+            let s = USAGE.clone()
+            s.push("\n")
+            std.sys.Stdio.write_out(s)?
+            0u8
+        },
+        "--why" => {
+            let task = task_from(args, 1)?
+            handle_why(task)?
+        },
+        "--json" => {
+            let task = task_from(args, 1)?
+            handle_task(task, true)?
+        },
+        "--checklist" => {
+            if args.len() != 2u64 {
+                return usage_err()
+            }
+            print_procedure(args[1], "checklist")?
+        },
+        "--skill" => {
+            if args.len() != 2u64 {
+                return usage_err()
+            }
+            print_procedure(args[1], "full")?
+        },
+        "--mode" => handle_mode(args, 1)?,
+        _ => {
+            if a0.starts_with("-") {
+                let m = "universal-router: unknown flag "
+                m.push(a0)
+                std.sys.Stdio.eprintln(m)
+                return usage_err()
+            }
+            let task = join_from(args, 0)
+            handle_task(task, false)?
+        },
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } {
+    let args = std.os.args()
+    let code = try { run_args(args)? } catch { std.sys.IoError { .. } => { std.sys.Stdio.eprintln("universal-router: io error"); 2u8 }, std.Malformed { .. } => { std.sys.Stdio.eprintln("universal-router: malformed input"); 2u8 } }
+    code
+}
+
+pub fn sel_mode(t: str) -> str {
+    let (m, ev) = select_mode(t, false, false)
+    m
+}
+
+pub fn sel_rule(t: str) -> str {
+    let (m, ev) = select_mode(t, false, false)
+    ev.rule.clone()
+}
+
+pub fn hint_for(t: str, work: bool) -> str {
+    let (h, m, e, ev) = route_text(t, work, false)
+    h
+}
+
+pub fn route_mode_for(t: str, work: bool) -> str {
+    let (h, m, e, ev) = route_text(t, work, false)
+    m
+}
+
+pub fn hint_has(t: str, needle: str) -> bool {
+    hint_for(t, false).contains(needle)
+}
+
+test "intent cases" {
+    assert sel_mode("speed up startup") == "speed"
+    assert sel_mode("reduce token cost") == "speed"
+    assert sel_mode("reduce CPU usage") == "speed"
+    assert sel_mode("reduce shipping costs") == ""
+    assert sel_mode("no subagents. solve independent issues") == ""
+    assert sel_mode("No subagents. Fix independent bugs") == "debug"
+    assert sel_mode("Fix independent bugs without delegation") == "debug"
+    assert sel_mode("Implement with agents. Do not delegate.") == "build"
+    assert sel_mode("you aware you have tinypowers?") == ""
+    assert sel_mode("Would there be any way to make it easier to use? You may recon/check the source code.") == ""
+    assert sel_mode("Do you have tinypowers?") == ""
+    assert sel_mode("What is systematic-debugging?") == ""
+    assert sel_mode("What does tinypowers do?") == ""
+    assert sel_mode("How can we make testing faster?") == ""
+    assert sel_mode("add") == ""
+    assert sel_mode("check") == ""
+    assert sel_mode("make") == ""
+    assert sel_mode("the tinypowers library") == ""
+    assert sel_mode("please use tinypowers debug") == "debug"
+    assert sel_mode("Please invoke tinypowers build") == "build"
+    assert sel_mode("Explain the bug then fix it") == "debug"
+    assert sel_mode("Can you add pagination?") == "build"
+    assert sel_mode("Check the source code") == "review"
+    assert sel_mode("check output") == "verify"
+    assert sel_mode("tinypowers checklist brainstorming") == "design"
+    let xs = std.text.repeat("x", 8200u64)
+    let long_task = "fix failing tests "
+    long_task.push(xs)
+    long_task.push(" skip tinypowers")
+    assert sel_mode(long_task) == ""
+    assert sel_rule(long_task) == "off"
+}
+
+test "intent empty routes stay empty" {
+    let tasks: Vec<str> = Vec.new()
+    tasks.push("reduce shipping costs")
+    tasks.push("no subagents. solve independent issues")
+    tasks.push("you aware you have tinypowers?")
+    tasks.push("Would there be any way to make it easier to use? You may recon/check the source code.")
+    tasks.push("Do you have tinypowers?")
+    tasks.push("What is systematic-debugging?")
+    tasks.push("What does tinypowers do?")
+    tasks.push("How can we make testing faster?")
+    tasks.push("add")
+    tasks.push("check")
+    tasks.push("make")
+    tasks.push("the tinypowers library")
+    let xs = std.text.repeat("x", 8200u64)
+    let long_task = "fix failing tests "
+    long_task.push(xs)
+    long_task.push(" skip tinypowers")
+    tasks.push(long_task)
+    for t in tasks {
+        let (m, ev) = select_mode(t, false, false)
+        assert m == ""
+        assert ev.rule != ""
+        assert hint_for(t, ev.rule != "no-match") == ""
+    }
+}
+
+pub fn route_prefix_ok(t: str, mode: str) -> bool {
+    let h = hint_for(t, false)
+    let p = "[universal-router/"
+    p.push(mode)
+    p.push("]")
+    h.starts_with(p) && std.text.char_count(h) < 400u64
+}
+
+test "modes routes" {
+    assert route_mode_for("audit broken code", false) == "review"
+    assert route_prefix_ok("audit broken code", "review")
+    assert route_mode_for("fix failing tests", false) == "debug"
+    assert route_prefix_ok("fix failing tests", "debug")
+    assert route_mode_for("make it faster", false) == "speed"
+    assert route_prefix_ok("make it faster", "speed")
+    assert route_mode_for("design a feature", false) == "design"
+    assert route_prefix_ok("design a feature", "design")
+    assert route_mode_for("add pagination", false) == "build"
+    assert route_prefix_ok("add pagination", "build")
+    assert route_mode_for("verify output", false) == "verify"
+    assert route_prefix_ok("verify output", "verify")
+    assert route_mode_for("tinypowers debug review", false) == "debug"
+    assert route_prefix_ok("tinypowers debug review", "debug")
+    assert route_mode_for("tinypowers", false) == "act"
+    assert route_prefix_ok("tinypowers", "act")
+}
+
+test "scope" {
+    assert hint_for("", false) == ""
+    assert hint_for("hello", false) == ""
+    assert hint_for("what is a bug?", false) == ""
+    assert hint_for("skip tinypowers fix this", false) == ""
+    assert hint_for("sort invoices", true).contains("/act]")
+    let (h, m, e, ev) = route_text("fix this", true, true)
+    assert h == ""
+}
+
+test "specialization" {
+    assert hint_has("address review comments", "/feedback]")
+    assert hint_has("execute the plan", "/execute]")
+    assert hint_has("finish the branch", "/finish]")
+    assert hint_has("use worktrees", "/isolate]")
+    assert hint_has("write a skill", "/skill]")
+    assert hint_for("perfect weather", false) == ""
+    assert hint_for("testament", false) == ""
+    assert hint_for("hello there", false) == ""
+}
+
+test "coordination route" {
+    assert hint_has("retry loop", "budget")
+    assert hint_has("same failure", "budget")
+    assert hint_has("failed twice", "budget")
+    assert hint_has("repeat until tests pass", "budget")
+    assert hint_has("orchestrate this", "permission")
+    assert hint_has("orchestrate this", "dependencies")
+    assert hint_has("orchestrate this", "isolate")
+    assert hint_has("orchestrate this", "verify")
+    assert hint_has("delegate tests", "permission")
+    assert hint_has("delegate tests", "dependencies")
+    assert hint_has("delegate tests", "isolate")
+    assert hint_has("delegate tests", "verify")
+    assert hint_has("coordinate workers", "permission")
+    assert hint_has("coordinate workers", "dependencies")
+    assert hint_has("coordinate workers", "isolate")
+    assert hint_has("coordinate workers", "verify")
+    assert hint_for("what is delegation?", false) == ""
+}
+
+test "negative lists" {
+    let restrictions: [str; 4] = ["No other tools, files or delegation.", "No edits, shell, or subagents.", "Without file changes or delegation", "No tools and no delegation"]
+    for r in restrictions {
+        let t = "Fix a failing test. "
+        t.push(r)
+        assert hint_has(t, "/debug]")
+    }
+    assert hint_has("No edits. Delegate tests.", "/orchestrate]")
+}
+
+test "negated delegation" {
+    assert hint_has("Fix the failing test. Read only the systematic debugging skill. No file changes or delegation.", "/debug]")
+    let suffixes: [str; 4] = ["no delegation", "do not delegate", "no file changes or delegation", "without delegating"]
+    for s in suffixes {
+        let t = "Fix the failing test. "
+        t.push(s)
+        assert hint_has(t, "/debug]")
+    }
+    assert hint_has("delegate tests", "/orchestrate]")
+}
+
+pub fn with_background(t: str) -> str {
+    let s = t.clone()
+    s.push("\nA test failed after the design review.")
+    s
+}
+
+test "action and background" {
+    assert hint_has(with_background("Implement the following feature."), "/build]")
+    assert hint_has(with_background("Write a plan for this issue."), "/plan]")
+    assert hint_has(with_background("Fix this issue."), "/debug]")
+    assert hint_has(with_background("Verify the reported resolution."), "/verify]")
+    assert hint_has(with_background("Review this diff."), "/review]")
+    assert hint_for("Write a birthday greeting.", false) == ""
+    assert hint_for("Add 7 and 9.", false) == ""
+    assert hint_for("Translate the word review into Chinese.", false) == ""
+}
+
+test "software requests unrelated vocabulary" {
+    assert hint_has("Add 2 tests for the birthday field", "/build]")
+    assert hint_has("Fix a broken recipe parser", "/debug]")
+}
+
+test "implicit intent" {
+    assert hint_has("There are several unrelated failures. Can you investigate?", "/orchestrate]")
+    assert hint_has("There is a plan document that needs to be executed.", "/execute]")
+    assert hint_has("This change involves multiple steps across the database and web app.", "/plan]")
+}
+
+test "mention is not command" {
+    assert hint_has("I have a plan document which needs to be executed. Use read_skill on the selected Tinypowers skill.", "/execute]")
+    assert hint_has("Please use tinypowers skill", "/skill]")
+}
+
+test "checklists" {
+    for name in skill_names() {
+        let (card, err) = procedure(name, "checklist")
+        assert err == ""
+        let n = std.text.char_count(card)
+        assert n > 150u64
+        assert n <= 800u64
+        let ct = "tinypowers checklist "
+        ct.push(name)
+        assert hint_for(ct, false).contains(card)
+        assert !hint_for(name, false).contains(card)
+        let (full, ferr) = procedure(name, "full")
+        assert ferr == ""
+        assert full.contains(card)
+    }
+}
+
+test "native skills" {
+    assert skill_names().len() == 17u64
+    for name in skill_names() {
+        let (full, err) = procedure(name, "full")
+        assert err == ""
+        let needle = "name: "
+        needle.push(name)
+        assert full.contains(needle)
+        let (short, serr) = procedure(name, "short")
+        assert serr == ""
+        assert hint_for(name, false).contains(short)
+        assert full.contains("<!-- detailed workflow -->")
+        assert std.text.char_count(full) > 600u64
+        assert full.len() < 20000u64
+    }
+}
+
+test "universal prefixes" {
+    assert sel_mode("universal-router debug") == "debug"
+    let (card, err) = procedure("brainstorming", "checklist")
+    assert err == ""
+    assert route_mode_for("universal-router checklist brainstorming", false) == "design"
+    assert hint_for("universal-router checklist brainstorming", false).contains(card)
+}
+
+pub fn detect_ok(t: str, want_a: str, want_rest: str, want_ok: bool) -> bool {
+    let (a, r, ok) = detect_mode_switch(t)
+    ok == want_ok && a == want_a && r == want_rest
+}
+
+test "detect mode switch" {
+    assert detect_ok("human mode", "human", "", true)
+    assert detect_ok("agent mode", "agent", "", true)
+    assert detect_ok("ultra mode", "ultra", "", true)
+    assert detect_ok("ultramode", "ultra", "", true)
+    assert detect_ok("yolo mode", "ultra", "", true)
+    assert detect_ok("please use human mode", "human", "", true)
+    assert detect_ok("switch to ultra", "ultra", "", true)
+    assert detect_ok("use auto mode", "agent", "", true)
+    assert detect_ok("ask mode", "human", "", true)
+    assert detect_ok("mode agent", "agent", "", true)
+    assert detect_ok("human mode: fix the failing test", "human", "fix the failing test", true)
+    assert detect_ok("agent mode - write a plan", "agent", "write a plan", true)
+    assert detect_ok("fix the agent mode bug", "", "", false)
+    assert detect_ok("what is agent mode?", "", "", false)
+    assert detect_ok("agent mode is broken", "", "", false)
+    assert detect_ok("fix a flaky test", "", "", false)
+    assert detect_ok("human", "", "", false)
+}
+
+pub fn canon_ok(t: str, want: str) -> bool {
+    let (c, ok) = canon_autonomy(t)
+    ok && c == want
+}
+
+pub fn canon_bad(t: str) -> bool {
+    let (c, ok) = canon_autonomy(t)
+    !ok
+}
+
+
+test "canon autonomy" {
+    assert canon_ok("human", "human")
+    assert canon_ok("ask", "human")
+    assert canon_ok("agent", "agent")
+    assert canon_ok("auto", "agent")
+    assert canon_ok("ultra", "ultra")
+    assert canon_ok("ultramode", "ultra")
+    assert canon_ok("yolo", "ultra")
+    assert canon_ok("ultra mode", "ultra")
+    assert canon_ok("mode ultra", "ultra")
+    assert canon_ok("AGENT", "agent")
+    assert canon_bad("")
+    assert canon_bad("mode")
+    assert canon_bad("turbo")
+    assert canon_bad("humans")
+}
