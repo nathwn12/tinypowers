@@ -23,21 +23,32 @@ var intentCases = map[string]string{
 	"fix failing tests " + strings.Repeat("x", 8200) + " skip tinypowers": "",
 	"you aware you have tinypowers?":                                      "",
 	"Would there be any way to make it easier to use? You may recon/check the source code.": "",
-	"Do you have tinypowers?":            "",
-	"What is systematic-debugging?":      "",
-	"What does tinypowers do?":           "",
-	"How can we make testing faster?":    "",
-	"add":                                "",
-	"check":                              "",
-	"make":                               "",
-	"the tinypowers library":             "",
-	"please use tinypowers debug":        "debug",
-	"Please invoke tinypowers build":     "build",
-	"Explain the bug then fix it":        "debug",
-	"Can you add pagination?":            "build",
-	"Check the source code":              "review",
-	"check output":                       "verify",
-	"tinypowers checklist brainstorming": "design",
+	"Do you have tinypowers?":                "",
+	"What is systematic-debugging?":          "",
+	"What does tinypowers do?":               "",
+	"How can we make testing faster?":        "",
+	"add":                                    "",
+	"check":                                  "",
+	"make":                                   "",
+	"the tinypowers library":                 "",
+	"please use tinypowers debug":            "debug",
+	"Please invoke tinypowers build":         "build",
+	"Explain the bug then fix it":            "debug",
+	"Can you add pagination?":                "build",
+	"Check the source code":                  "review",
+	"check output":                           "verify",
+	"tinypowers checklist brainstorming":     "design",
+	"Hey, what is TDD?":                      "",
+	"quick q: what is a worktree?":           "",
+	"tell me what systematic-debugging does": "",
+	"Hey, explain bounded-repair":            "",
+	"quick question about verification-before-completion: what does it check?": "",
+	"universal-router":                            "act",
+	"run tinypowers":                              "act",
+	"tinypowers, go":                              "act",
+	"tinypowers checklist act":                    "act",
+	"please tinypowers checklist review the diff": "review",
+	"Hey, fix the bug":                            "debug",
 }
 
 func TestIntentEvidence(t *testing.T) {
@@ -425,6 +436,42 @@ func TestUniversalPrefixes(t *testing.T) {
 	}
 }
 
+func TestLowRiskRoutingBundle(t *testing.T) {
+	for task, want := range map[string]string{
+		"Hey, what is TDD?": "", "quick q: what is a worktree?": "",
+		"tell me what systematic-debugging does":                                   "",
+		"Hey, explain bounded-repair":                                              "",
+		"quick question about verification-before-completion: what does it check?": "",
+		"Explain the bug then fix it":                                              "debug",
+		"Hey, fix the bug":                                                         "debug",
+		"universal-router":                                                         "act",
+		"run tinypowers":                                                           "act",
+		"tinypowers, go":                                                           "act",
+		"the tinypowers library":                                                   "",
+		"what is tinypowers?":                                                      "",
+		"tinypowers checklist act":                                                 "act",
+		"please tinypowers checklist review the diff":                              "review",
+		"universal-router checklist":                                               "",
+		"fix the agent mode bug":                                                   "debug",
+	} {
+		if got := selectMode(task, false, nil); got != want {
+			t.Errorf("selectMode(%q) = %q, want %q", task, got, want)
+		}
+	}
+	if got := levelFor("please tinypowers checklist review the diff"); got != "checklist" {
+		t.Errorf("levelFor(please checklist) = %q, want checklist", got)
+	}
+	if got := levelFor("tinypowers checklist act"); got != "checklist" {
+		t.Errorf("levelFor(tinypowers checklist act) = %q, want checklist", got)
+	}
+	if a, rest, ok := detectModeSwitch("ultra mode fix the crash"); !ok || a != "ultra" || rest != "fix the crash" {
+		t.Errorf("detectModeSwitch(ultra space) = (%q, %q, %v)", a, rest, ok)
+	}
+	if _, _, ok := detectModeSwitch("agent mode is broken"); ok {
+		t.Errorf("detectModeSwitch(agent mode is broken) switched, want no switch")
+	}
+}
+
 func TestDetectModeSwitch(t *testing.T) {
 	cases := []struct {
 		task     string
@@ -455,7 +502,10 @@ func TestDetectModeSwitch(t *testing.T) {
 		{"mode ultra fix the bug", "", "", false},
 		{"mode agent is broken", "", "", false},
 		{"switch to ultra fix the bug", "", "", false},
-		{"ultra mode fix the bug", "", "", false},
+		{"ultra mode fix the bug", "ultra", "fix the bug", true},
+		{"yolo mode fix the crash", "ultra", "fix the crash", true},
+		{"please ultra mode fix the bug", "ultra", "fix the bug", true},
+		{"human mode fix the bug", "", "", false},
 		{"use human mode fix the bug", "human", "fix the bug", true},
 		{"enable yolo. fix the bug", "ultra", "fix the bug", true},
 		{"switch to ultra: fix the bug", "ultra", "fix the bug", true},

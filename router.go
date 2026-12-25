@@ -41,7 +41,7 @@ var rules = []rule{
 	{"plan", `plan|architect\w*|specification`, "writing-plans"},
 	{"build", `tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\s+[\w./-]+`, "test-driven-development"},
 	{"verify", `(?:verify|validate|confirm|prove|check)\s+[\w./-]+`, "verification-before-completion"},
-	{"act", `^\s*(?:please )?(?:(?:use|invoke|activate) )?tinypowers[.!]?\s*$`, "using-superpowers"},
+	{"act", `^\s*(?:please )?(?:(?:use|invoke|activate|run) )?(?:tinypowers|universal-router)(?:\s*,\s*go)?[.!]?\s*$`, "using-superpowers"},
 }
 
 var (
@@ -97,11 +97,11 @@ func compileIntents() {
 	add("debug", `^\s*(?:please )?(?:fix|debug|reproduce|troubleshoot) [^\n]{1,180}[.:!?]\s*\n`)
 	add("plan", `^\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\b[^\n]{0,170}[.:!?]\s*\n`)
 	add("build", `^\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\b[^\n]{0,160}[.:!?]\s*\n`)
-	add("explicit", `^\s*(?:please\s+)?(?:(?:use|invoke|activate)\s+)?(?:tinypowers|universal-router)\s+(?:`+strings.Join(modes, "|")+`)\b`)
+	add("explicit", `^\s*(?:please\s+)?(?:(?:use|invoke|activate)\s+)?(?:tinypowers|universal-router)\s+(?:checklist\s+)?(?:`+strings.Join(modes, "|")+`)\b`)
 	add("none", `^\s*(?:please\s+)?(?:translate|rephrase|paraphrase|proofread|thanks?|thank you|summari[sz]e)\b`)
 	add("none", `^\s*(?:please )?(?:write|compose|draft|make|create|give me)\b.{0,64}\b(?:poem|greeting|birthday card|song|recipe|book review|movie review|haiku|short story|cover letter)\b`)
 	add("none", `^\s*(?:please\s+)?(?:add|sum|subtract|multiply|divide)\s+(?:[-+]?\d+(?:\.\d+)?\s*(?:[+*/-]|(?:to|and|from|by)\s+[-+]?\d)|[\w-]+\s+(?:to|and|from)\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\b)`)
-	add("question", `^\s*(?:(?:can|could|would) you\s+)?(?:what (?:is|are|does|would)|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\b`)
+	add("question", `^\s*(?:(?:hey|hi|hello|quick\s+q|quick\s+question|tell\s+me)\b[^?\n]{0,64}?\s*)?(?:(?:can|could|would) you\s+)?(?:what(?:\s+(?:is|are|does|would))?|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\b`)
 	add("named", word(strings.Join(skillNames, "|")))
 	add("none", `^\s*(?:please )?(?:make|check|add|write|update|change|create|code|feature|test|tests|testing|edit|build)[.!?]*\s*$`)
 	add("review", `^\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\b`)
@@ -254,6 +254,7 @@ func tier(content, marker string) (string, error) {
 
 func levelFor(task string) string {
 	lower := strings.ToLower(strings.TrimSpace(task))
+	lower = strings.TrimSpace(strings.TrimPrefix(lower, "please "))
 	if strings.HasPrefix(lower, "tinypowers checklist ") || strings.HasPrefix(lower, "universal-router checklist ") {
 		return "checklist"
 	}
