@@ -54,6 +54,10 @@ func canonAutonomy(token string) (string, bool) {
 
 var (
 	bareModeRe = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(agent\s+mode|human\s+mode|auto\s+mode|ask\s+mode|ultra\s+mode|ultramode|yolo\s+mode)\s*(?:[:.\-]\s*([\s\S]*))?$`)
+	// Bare ultra/yolo with a space separator ("ultra mode fix the
+	// crash") also switches. Start-anchored and ultra-only, so
+	// "agent mode is broken" and "fix the agent mode bug" never do.
+	bareUltraSpaceRe = regexp.MustCompile(`(?i)^\s*(?:please\s+)?(ultra\s+mode|ultramode|yolo\s+mode)\s+([\s\S]+)$`)
 	// Verb forms, tried in order: end-of-message, mode word plus a
 	// separator or whitespace, then a bare colon/dot separator. A bare
 	// hyphen (ultra-wide) matches none of them.
@@ -109,7 +113,7 @@ func detectModeSwitch(task string) (autonomy, rest string, ok bool) {
 	trimmed := stripLeadingRegexSpace(task)
 	head := prefixRunes(trimmed, modeSwitchHeadRunes)
 	truncated := len(head) < len(trimmed)
-	for _, re := range []*regexp.Regexp{bareModeRe, verbModeEndRe, verbModeWordRe, verbModeSepRe, valueModeRe} {
+	for _, re := range []*regexp.Regexp{bareModeRe, bareUltraSpaceRe, verbModeEndRe, verbModeWordRe, verbModeSepRe, valueModeRe} {
 		m := re.FindStringSubmatchIndex(head)
 		if m == nil {
 			continue
