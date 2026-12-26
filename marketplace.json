@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "source": "local",
+  "plugins": [
+    {
+      "name": "tiny-powers",
+      "version": "1.2.0",
+      "install": {
+        "transport": "local-path",
+        "source": "muse-plugin"
+      },
+      "integrity": {
+        "digest": "sha256:c137013cdd6de0749b50108359656e69b28f9c8395a4b376ddb0fbc89bd68f22"
+      },
+      "availability": {
+        "status": "available"
+      }
+    }
+  ]
+}
