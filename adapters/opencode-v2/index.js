@@ -37,7 +37,7 @@ export function buildBinary(env = process.env, roots = [REPO_ROOT]) {
   for (const root of roots) {
     if (!isFile(path.join(root, 'go.mod'))) continue;
     const target = path.join(root, BIN_NAME + (process.platform === 'win32' ? '.exe' : ''));
-    const r = spawnGoSync('go', ['build', '-o', target, '.'], {
+    const r = spawnSync('go', ['build', '-o', target, '.'], {
       cwd: root, encoding: 'utf8', timeout: 120000, windowsHide: true, env,
     });
     if (!r.error && r.status === 0 && isFile(target)) return target;
