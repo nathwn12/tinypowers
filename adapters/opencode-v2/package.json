@@ -1,0 +1,14 @@
+{
+  "name": "tinypowers-opencode-v2",
+  "version": "1.0.0",
+  "description": "Bare-minimum OpenCode v2 compatibility shim for tinypowers.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "scripts": {
+    "test": "node --test index.test.js"
+  },
+  "license": "MIT"
+}

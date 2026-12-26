@@ -1,6 +1,6 @@
 ---
 name: universal-router
-description: Route any task through the universal-router binary before acting. Use for every request unless the user says to skip it. The binary picks the workflow mode and skill procedure; follow its output and the active autonomy mode (human, agent, or ultra).
+description: Route any task through the tinypowers binary before acting. Use for every request unless the user says to skip it. The binary picks the workflow mode and skill procedure; follow its output and the active autonomy mode (human, agent, or ultra).
 ---
 
 # Universal router
@@ -11,15 +11,15 @@ One binary routes; you execute. Run the binary with the user's task, then follow
 
 Preferred (machine-readable):
 
-    universal-router --json "<user task>"
+    tinypowers --json "<user task>"
 
 Plain-text form:
 
-    universal-router "<user task>"
+    tinypowers "<user task>"
 
 Stdin form (when the task is long or quoted):
 
-    <task on stdin> | universal-router --json
+    <task on stdin> | tinypowers --json
 
 Exit codes: 0 means routed (or a mode switch, below). 3 means no route: proceed normally without a workflow. 2 means usage or error: read stderr and fix the call.
 
@@ -36,19 +36,19 @@ Three modes, set only by the user's own chat words. Never switch modes on your o
 - agent — phrases "agent mode", "auto mode". Fully autonomous within the stated scope: decide reversible details yourself and proceed without asking; stop only for destructive, irreversible, or out-of-scope actions. This is the default.
 - ultra — phrases "ultra mode", "ultramode", "yolo mode". Full YOLO: never ask clarifying questions, take the best reversible option and proceed, and escalate only on irreversible harm or exhausted retries.
 
-A mode phrase may prefix a task: "human mode: fix the failing test" switches mode and routes the rest. The binary prints the active mode on every routed hint; obey its directive line. Check the current mode anytime with `universal-router --mode`.
+A mode phrase may prefix a task: "human mode: fix the failing test" switches mode and routes the rest. The binary prints the active mode on every routed hint; obey its directive line. Check the current mode anytime with `tinypowers --mode`.
 
 ## Procedure tiers
 
 - short (default): the compact procedure in the routed hint. Enough for routine work.
-- checklist: for gates and reviews. `universal-router --checklist <skill>` prints it, and the task prefix `universal-router checklist <skill>` selects it.
-- full: `universal-router --skill <skill>` prints the complete manual. Read it for complex, unfamiliar, or contested work.
+- checklist: for gates and reviews. `tinypowers --checklist <skill>` prints it, and the task prefix `tinypowers checklist <skill>` selects it.
+- full: `tinypowers --skill <skill>` prints the complete manual. Read it for complex, unfamiliar, or contested work.
 
-Saying an exact skill name (for example "systematic-debugging") routes straight to that skill. Saying `universal-router` plus a mode word (for example "universal-router debug") routes to that mode.
+Saying an exact skill name (for example "systematic-debugging") routes straight to that skill. Saying `tinypowers` plus a mode word (for example "tinypowers debug") routes to that mode.
 
 ## Bypass
 
-Saying "skip universal-router" or "skip tinypowers", or setting `UNIVERSAL_ROUTER_OFF` (or `TINYPOWERS_OFF`) to `1`, `true`, `yes`, or `on`, makes the binary stay silent (exit 3). Proceed without a workflow. Ordinary questions and weak matches stay silent by design; do not force a workflow onto them.
+Saying "skip tinypowers" or "skip universal-router", or setting `UNIVERSAL_ROUTER_OFF` (or `TINYPOWERS_OFF`) to `1`, `true`, `yes`, or `on`, makes the binary stay silent (exit 3). Proceed without a workflow. Ordinary questions and weak matches stay silent by design; do not force a workflow onto them.
 
 ## If the binary is missing
 

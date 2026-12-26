@@ -1,3 +1,3 @@
-module universal-router
+module tinypowers
 
 go 1.23
