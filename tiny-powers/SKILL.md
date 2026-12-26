@@ -1,6 +1,6 @@
 ---
 name: tiny-powers
-description: Route any task through the tinypowers binary before acting. Use for every request unless the user says to skip it. The binary picks the workflow mode and skill procedure; follow its output and the active autonomy mode (human, agent, or ultra).
+description: Route tasks to a workflow mode and skill procedure through the tinypowers binary before acting. Use for workflow routing, autonomy modes (human, agent, ultra), and install questions for OpenCode V2, Muse Code, or a generic agent; use for every request unless the user says to skip it.
 ---
 
 # Tiny powers

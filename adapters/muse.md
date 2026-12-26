@@ -1,5 +1,7 @@
 # Muse Code plugin
 
+Install: `muse plugins marketplace add tinypowers https://github.com/nathwn12/tinypowers.git` && `muse plugins install tiny-powers@tinypowers` && `muse plugins approve tiny-powers`.
+
 Tiny Powers ships an official native Muse Code plugin at `muse-plugin/`. The manifest lives at `muse-plugin/.muse-plugin/plugin.json` and declares one skill (`tiny-powers`), one command (`tiny-powers-route`, backed by `commands/tiny-powers.md`), and one `UserPromptSubmit` hook (`route`). The hook is deterministic local Node ESM with no hardcoded paths and no shell: it mirrors `router.go` and `modes.go`, injects `[tiny-powers/<mode>] <skill> | <procedure> ...` plus the active `Autonomy:` line via camelCase `additionalContext`, and fails open to an empty context on any error. It never blocks a prompt.
 
 ## Install from the git marketplace
@@ -12,7 +14,7 @@ muse plugins install tiny-powers@tinypowers
 muse plugins approve tiny-powers
 ~~~
 
-You can pin a branch, tag, or commit with `#ref` on the git source, and use the GitHub shorthand `nathwn12/tinypowers` in place of the URL. `approve` trusts the `route` hook's current definition; approval takes effect in a new session. Skills and commands are active as soon as the plugin is installed and enabled. See [README.md](../README.md#muse-code) for the short form.
+You can pin a branch, tag, or commit with `#ref` on the git source, and use the GitHub shorthand `nathwn12/tinypowers` in place of the URL. `approve` trusts the `route` hook's current definition; approval takes effect in a new session. Skills and commands are active as soon as the plugin is installed and enabled. See [README Topics](../README.md#topics) for the host install matrix, and [adapters/opencode-v2/README.md](opencode-v2/README.md) for the OpenCode V2 equivalent.
 
 ## What the plugin does
 
