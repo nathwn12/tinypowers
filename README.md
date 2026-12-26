@@ -43,19 +43,25 @@ A mode phrase may prefix a task ("human mode: fix the failing test") to switch a
 
 ## Install for your host
 
-There is no per-host code to install. Two steps work everywhere:
+The standalone install is the core binary plus the single skill. Two steps work everywhere, with no other host code:
 
 1. Put the `universal-router` binary somewhere on the agent's PATH (or reference its absolute path in the skill).
 2. Copy the `universal-router/` skill folder into the directory where your agent discovers skills (for example `~/.claude/skills`, `~/.codex/skills`, `~/.config/muse/skills`, or your host's equivalent), or paste `SKILL.md` into the agent's instructions. A pasted skill without the binary still works through its built-in fallback table, but the binary is what serves full procedures.
 
+The OpenCode v2 shim at `adapters/opencode-v2/` is optional and separate from this standalone install; skip it unless you use OpenCode v2.
+
 The router never grants permission to spawn workers, publish, or delete anything. Explicit user scope, tool restrictions, and output format always outrank it.
+
+## Optional OpenCode v2 shim
+
+`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'universal-router', setup(ctx) }`. On setup it registers `universal-router/SKILL.md` through `ctx.skill.transform` when that API exists (read-only; host skill objects and paths are never mutated), and when the binary is found beside the repo root or on PATH it adds a `ctx.session.hook` on `context` (falling back to `compaction`, then `generate`) that pipes the task on stdin to the binary and returns its text hint. Missing binary, exit 3, `UNIVERSAL_ROUTER_OFF`/`TINYPOWERS_OFF`, or missing APIs make it a silent no-op, and it never throws into the host. Point your OpenCode v2 plugin config at `adapters/opencode-v2/index.js`. Smoke test: `node --test adapters/opencode-v2/index.test.js`.
 
 ## Migrating from tinypowers 1.1.2
 
 Named skills and their manual contents are unchanged (the same 17 manuals, embedded verbatim; rebuild the binary to pick up manual edits). What changed:
 
 - The hint prefix is `[universal-router/<mode>]` instead of `[tinypowers/<mode>]`.
-- All per-host plugins, hooks, adapters, and generated cards are gone. Remove the old tinypowers plugin or skill copies from your host configuration, then install the binary and the single skill as above.
+- All old per-host plugins, hooks, adapters, and generated cards are gone. Remove the old tinypowers plugin or skill copies from your host configuration, then install the binary and the single skill as above. The only host code now is the optional OpenCode v2 shim in `adapters/opencode-v2/`.
 - `tinypowers checklist <skill>` still works; `universal-router checklist <skill>` is the new spelling. `TINYPOWERS_OFF=1` and "skip tinypowers" are still honored alongside the new names.
 - The Python module API (`route()`, `procedure()`, `select()`) is replaced by the CLI and `--json` output.
 - The source-preview helper (`context()`) and the Champion-specific `champion_hint()` are dropped. Harnesses that used them should call `--json` and keep owning file access and execution themselves, passing the task on stdin.
