@@ -46,20 +46,20 @@ A mode phrase may prefix a task ("human mode: fix the failing test") to switch a
 The standalone install is the core binary plus the single skill. Two steps work everywhere, with no other host code:
 
 1. Put the `tinypowers` binary (`tinypowers.exe` on Windows) somewhere on the agent's PATH (or reference its absolute path in the skill).
-2. Copy the `universal-router/` skill folder into the directory where your agent discovers skills (for example `~/.claude/skills`, `~/.codex/skills`, `~/.config/muse/skills`, or your host's equivalent), or paste `SKILL.md` into the agent's instructions. A pasted skill without the binary still works through its built-in fallback table, but the binary is what serves full procedures.
+2. Copy the `tiny-powers/` skill folder into the directory where your agent discovers skills (for example `~/.claude/skills`, `~/.codex/skills`, `~/.config/muse/skills`, or your host's equivalent), or paste `SKILL.md` into the agent's instructions. A pasted skill without the binary still works through its built-in fallback table, but the binary is what serves full procedures.
 
-The OpenCode v2 shim at `adapters/opencode-v2/` is optional and separate from this standalone install; skip it unless you use OpenCode v2.
+For OpenCode V2, add `"tiny-powers@git+https://github.com/nathwn12/tinypowers.git"` to `plugins` in `~/.config/opencode/opencode.jsonc` (or `opencode plugin add tiny-powers@git+https://github.com/nathwn12/tinypowers.git`). It installs the skill, and builds/uses `tinypowers.exe` on first run when Go is present.
 
 The router never grants permission to spawn workers, publish, or delete anything. Explicit user scope, tool restrictions, and output format always outrank it.
 
 ## Optional OpenCode v2 shim
 
-`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'universal-router', setup(ctx) }`, with `setup` async. It uses the installed plugin contract. Each registration is attached with its rejection swallowed inside a try/catch, so a broken host never sees a throw; setup returns without waiting for the Registration promises to settle:
+`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'tiny-powers', setup(ctx) }`, with `setup` async. It uses the installed plugin contract. Each registration is attached with its rejection swallowed inside a try/catch, so a broken host never sees a throw; setup returns without waiting for the Registration promises to settle:
 
-- `ctx.skill.transform(cb)` hands the callback an editor. The callback calls `editor.get('universal-router')`, checks `editor.list()`, and only then `editor.add(skill)` with `{ id, name, description, path, content }` read from `universal-router/SKILL.md`. Nothing host-owned is replaced or mutated.
+- `ctx.skill.transform(cb)` hands the callback an editor. The callback calls `editor.get('tiny-powers')`, checks `editor.list()`, and only then `editor.add(skill)` with `{ id, name, description, path, content }` read from `tiny-powers/SKILL.md`. Nothing host-owned is replaced or mutated.
 - `ctx.session.hook('context', cb)` hands the callback a mutable request. When the binary resolves beside the repo root or on PATH, the shim reads the latest user task, pipes it to `tinypowers` on stdin, and pushes `{ type: 'text', text: hint }` onto `request.system` (guarded by `Array.isArray`).
 
-Missing binary, exit 3, `TINYPOWERS_OFF`/`UNIVERSAL_ROUTER_OFF`, or missing APIs make it a silent no-op. Point your OpenCode v2 plugin config at `adapters/opencode-v2/index.js`. Smoke test: `node --test adapters/opencode-v2/index.test.js`.
+Missing binary, exit 3, `TINYPOWERS_OFF`/`UNIVERSAL_ROUTER_OFF`, or missing APIs make it a silent no-op. Point your OpenCode v2 plugin config at the repo root or `adapters/opencode-v2`. Smoke test: `node --test adapters/opencode-v2/index.test.js`.
 
 ## Migrating from tinypowers 1.1.2
 

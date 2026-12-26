@@ -261,7 +261,7 @@ func levelFor(task string) string {
 	return "short"
 }
 
-// routeText mirrors route() in tinypowers.py with the universal-router prefix.
+// routeText mirrors route() in tinypowers.py with the tiny-powers prefix.
 func routeText(task string, work bool, ev *evidence) (hint, mode string, err error) {
 	mode = selectMode(task, work, ev)
 	if mode == "" {
@@ -272,5 +272,5 @@ func routeText(task string, work bool, ev *evidence) (hint, mode string, err err
 	if err != nil {
 		return "", mode, err
 	}
-	return fmt.Sprintf("[universal-router/%s] %s | %s %s", mode, r.skill, proc, baseDirective), mode, nil
+	return fmt.Sprintf("[tiny-powers/%s] %s | %s %s", mode, r.skill, proc, baseDirective), mode, nil
 }

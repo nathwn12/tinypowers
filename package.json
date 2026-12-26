@@ -1,0 +1,10 @@
+{
+  "name": "tiny-powers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./adapters/opencode-v2/index.js"
+  },
+  "description": "One binary, one skill: route any task to a workflow mode and skill procedure."
+}

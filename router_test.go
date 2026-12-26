@@ -126,8 +126,8 @@ func TestModes(t *testing.T) {
 		if got != mode {
 			t.Errorf("routeText(%q) mode = %q, want %q", task, got, mode)
 		}
-		if !strings.HasPrefix(hint, "[universal-router/"+mode+"]") {
-			t.Errorf("routeText(%q) = %q, want [universal-router/%s] prefix", task, hint, mode)
+		if !strings.HasPrefix(hint, "[tiny-powers/"+mode+"]") {
+			t.Errorf("routeText(%q) = %q, want [tiny-powers/%s] prefix", task, hint, mode)
 		}
 		if n := runeLen(hint); n >= 400 {
 			t.Errorf("routeText(%q) length %d, want under 400", task, n)
@@ -583,7 +583,7 @@ func TestModePersistenceAndChatSwitch(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("chat switch exit = %d, stderr %q", code, errBuf.String())
 	}
-	if !strings.Contains(out.String(), "[universal-router/debug]") {
+	if !strings.Contains(out.String(), "[tiny-powers/debug]") {
 		t.Errorf("chat switch output = %q, want debug hint", out.String())
 	}
 	if !strings.Contains(out.String(), "Autonomy: human mode.") {
@@ -648,7 +648,7 @@ func TestRunCLI(t *testing.T) {
 	}
 	out.Reset()
 	errBuf.Reset()
-	if code := run([]string{}, strings.NewReader("fix a flaky test"), &out, &errBuf); code != 0 || !strings.Contains(out.String(), "[universal-router/debug]") {
+	if code := run([]string{}, strings.NewReader("fix a flaky test"), &out, &errBuf); code != 0 || !strings.Contains(out.String(), "[tiny-powers/debug]") {
 		t.Errorf("stdin route exit=%d out=%q, want debug hint", code, out.String())
 	}
 	if code := runCmd("--json", "fix a flaky test"); code != 0 {
@@ -788,7 +788,7 @@ func TestDoubleDashTerminator(t *testing.T) {
 	t.Setenv("UNIVERSAL_ROUTER_OFF", "")
 	t.Setenv("TINYPOWERS_OFF", "")
 	var out, errBuf bytes.Buffer
-	if code := run([]string{"--", "fix a flaky test"}, strings.NewReader(""), &out, &errBuf); code != 0 || !strings.Contains(out.String(), "[universal-router/debug]") {
+	if code := run([]string{"--", "fix a flaky test"}, strings.NewReader(""), &out, &errBuf); code != 0 || !strings.Contains(out.String(), "[tiny-powers/debug]") {
 		t.Errorf("-- terminator exit=%d out=%q err=%q, want 0 debug hint", code, out.String(), errBuf.String())
 	}
 	out.Reset()
@@ -862,7 +862,7 @@ func TestPersistFailureDegrade(t *testing.T) {
 	t.Setenv("TINYPOWERS_OFF", "")
 	var out, errBuf bytes.Buffer
 	code := run([]string{"human mode: fix a flaky test"}, strings.NewReader(""), &out, &errBuf)
-	if code != 0 || !strings.Contains(out.String(), "[universal-router/debug]") || !strings.Contains(out.String(), "Autonomy: human mode.") {
+	if code != 0 || !strings.Contains(out.String(), "[tiny-powers/debug]") || !strings.Contains(out.String(), "Autonomy: human mode.") {
 		t.Errorf("degraded switch+route exit=%d out=%q err=%q, want 0 debug hint with human autonomy", code, out.String(), errBuf.String())
 	}
 	if !strings.Contains(errBuf.String(), "cannot persist mode:") {

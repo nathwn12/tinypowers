@@ -1,9 +1,9 @@
 ---
-name: universal-router
+name: tiny-powers
 description: Route any task through the tinypowers binary before acting. Use for every request unless the user says to skip it. The binary picks the workflow mode and skill procedure; follow its output and the active autonomy mode (human, agent, or ultra).
 ---
 
-# Universal router
+# Tiny powers
 
 One binary routes; you execute. Run the binary with the user's task, then follow what it returns. The binary is provider-, platform-, and model-agnostic: it reads a task from its arguments or stdin and writes only to stdout. It never calls a model, never touches the network, and never grants permission to spawn workers, publish, or delete anything. User scope, tool restrictions, and requested output format always outrank the router.
 
@@ -24,7 +24,7 @@ Stdin form (when the task is long or quoted):
 Exit codes: 0 means routed (or a mode switch, below). 3 means no route: proceed normally without a workflow. 2 means usage or error: read stderr and fix the call.
 
 - JSON fields: `route_mode` (debug, build, plan, review, verify, and others), `skill`, `level` (short, checklist, full), `procedure` (the steps to follow), `base` (standing laws), `autonomy` and `directive` (current mode, below), and `evidence` (the rule that matched).
-- Text form prints `[universal-router/<route_mode>] <skill> | <procedure> <base>` plus an `Autonomy:` line. Follow the procedure it carries.
+- Text form prints `[tiny-powers/<route_mode>] <skill> | <procedure> <base>` plus an `Autonomy:` line. Follow the procedure it carries.
 
 To inspect without acting: `--why "<task>"` prints `route_mode` (null if none), `rule`, `matched`, and `autonomy` as JSON and exits 0 (usage errors exit 2). `--list` prints the 17 skill names. A task starting with `-` can be passed after `--`.
 

@@ -1,5 +1,5 @@
 // OpenCode v2 compatibility shim for tinypowers.
-// One binary plus one skill: this file registers the universal-router skill
+// One binary plus one skill: this file registers the tiny-powers skill
 // through ctx.skill.transform and, when the tinypowers binary is present,
 // pushes a routed hint onto the request system parts via ctx.session.hook.
 // It never throws into the host and never mutates host-owned inputs.
@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
-const SKILL_PATH = path.join(REPO_ROOT, 'universal-router', 'SKILL.md');
+const SKILL_PATH = path.join(REPO_ROOT, 'tiny-powers', 'SKILL.md');
 const BIN_NAME = 'tinypowers';
-const SKILL_ID = 'universal-router';
+const SKILL_ID = 'tiny-powers';
 
 function truthy(v) {
   return ['1', 'true', 'yes', 'on'].includes(String(v ?? '').trim().toLowerCase());
@@ -21,7 +21,7 @@ function truthy(v) {
 
 export function isOff(env) {
   const e = env || {};
-  return truthy(e.UNIVERSAL_ROUTER_OFF) || truthy(e.TINYPOWERS_OFF);
+  return truthy(e.UNIVERSAL_ROUTER_OFF) || truthy(e.TINYPOWERS_OFF) || truthy(e.TINY_POWERS_OFF);
 }
 
 function isFile(p) {
@@ -32,8 +32,23 @@ function isFile(p) {
   }
 }
 
+// Build the binary from source once when a git install has no prebuilt exe.
+export function buildBinary(env = process.env, roots = [REPO_ROOT]) {
+  for (const root of roots) {
+    if (!isFile(path.join(root, 'go.mod'))) continue;
+    const target = path.join(root, BIN_NAME + (process.platform === 'win32' ? '.exe' : ''));
+    const r = spawnGoSync('go', ['build', '-o', target, '.'], {
+      cwd: root, encoding: 'utf8', timeout: 120000, windowsHide: true, env,
+    });
+    if (!r.error && r.status === 0 && isFile(target)) return target;
+  }
+  return null;
+}
+
 export function resolveBinary(env = process.env, roots = [REPO_ROOT]) {
   try {
+    const explicit = env?.TINYPOWERS_BIN || env?.TINYPOWERS_PATH;
+    if (explicit) return isFile(explicit) ? explicit : null;
     for (const root of roots) {
       for (const ext of ['', '.exe']) {
         const c = path.join(root, BIN_NAME + ext);
@@ -160,17 +175,18 @@ export function registerSkill(ctx) {
 }
 
 // ctx.session.hook(name, cb) hands a mutable request; push a text part on system.
-export function registerHook(ctx, env) {
+export function registerHook(ctx, env, opts = {}) {
   try {
     if (isOff(env)) return false;
     const hook = ctx?.session?.hook;
     if (typeof hook !== 'function') return false;
-    if (!resolveBinary(env)) return false;
+    const binary = 'binary' in opts ? opts.binary : resolveBinary(env);
+    if (!binary) return false;
     reject(
       hook('context', async (input) => {
         try {
           if (!input || !Array.isArray(input.system)) return;
-          const hint = hintForTask(taskFrom(input), { env });
+          const hint = hintForTask(taskFrom(input), { env, binary });
           if (!hint) return;
           input.system.push({ type: 'text', text: hint });
         } catch {}
@@ -185,7 +201,8 @@ export function registerHook(ctx, env) {
 async function setup(ctx) {
   const env = ctx && typeof ctx === 'object' && ctx.env && typeof ctx.env === 'object' ? ctx.env : process.env;
   registerSkill(ctx);
+  if (!isOff(env) && !resolveBinary(env)) buildBinary(env);
   registerHook(ctx, env);
 }
 
-export default { id: 'universal-router', setup };
+export default { id: 'tiny-powers', setup };
