@@ -54,7 +54,7 @@ The router never grants permission to spawn workers, publish, or delete anything
 
 ## Optional OpenCode v2 shim
 
-`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'universal-router', setup(ctx) }`, with `setup` async. It uses the installed plugin contract, and every registration is awaited internally and swallowed so a broken host can never see a throw:
+`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'universal-router', setup(ctx) }`, with `setup` async. It uses the installed plugin contract. Each registration is attached with its rejection swallowed inside a try/catch, so a broken host never sees a throw; setup returns without waiting for the Registration promises to settle:
 
 - `ctx.skill.transform(cb)` hands the callback an editor. The callback calls `editor.get('universal-router')`, checks `editor.list()`, and only then `editor.add(skill)` with `{ id, name, description, path, content }` read from `universal-router/SKILL.md`. Nothing host-owned is replaced or mutated.
 - `ctx.session.hook('context', cb)` hands the callback a mutable request. When the binary resolves beside the repo root or on PATH, the shim reads the latest user task, pipes it to `tinypowers` on stdin, and pushes `{ type: 'text', text: hint }` onto `request.system` (guarded by `Array.isArray`).
