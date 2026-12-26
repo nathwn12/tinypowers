@@ -1,33 +1,33 @@
-# Universal Router
+# tinypowers
 
 One binary, one skill. Any agent that can execute a tool can run it.
 
-`universal-router` routes a task to a workflow mode and skill procedure, then gets out of the way. It replaces the multi-adapter tinypowers layout (per-host plugins, hooks, and generated route cards) with a single dependency-free Go binary plus a single `SKILL.md`. The binary embeds all 17 skill manuals and serves procedures on demand. It is agnostic to provider, platform, and model: a task goes in on the command line or stdin, a routing decision comes out on stdout. No network, no model calls, no SDKs.
+`tinypowers` routes a task to a workflow mode and skill procedure, then gets out of the way. It replaces the multi-adapter tinypowers layout (per-host plugins, hooks, and generated route cards) with a single dependency-free Go binary plus a single `SKILL.md`. The binary embeds all 17 skill manuals and serves procedures on demand. It is agnostic to provider, platform, and model: a task goes in on the command line or stdin, a routing decision comes out on stdout. No network, no model calls, no SDKs.
 
 ## Quickstart
 
 ~~~sh
-go build -o universal-router .
-./universal-router --json "fix a flaky test"
+go build -o tinypowers .
+./tinypowers --json "fix a flaky test"
 ~~~
 
-Then copy the `universal-router/` folder (the whole skill) into your agent's skills directory. On Windows the binary is `universal-router.exe`. Building needs Go 1.23 or newer; Go module dependencies are standard library only.
+Then copy the `universal-router/` folder (the whole skill) into your agent's skills directory. On Windows the binary is `tinypowers.exe`. The skill id and name stay `universal-router`, as do the `UNIVERSAL_ROUTER_OFF`, `TINYPOWERS_OFF` and `UNIVERSAL_ROUTER_STATE` variables. Building needs Go 1.23 or newer; Go module dependencies are standard library only.
 
 ## How agents use it
 
 | Call | Result |
 |---|---|
-| `universal-router --json "<task>"` | JSON decision: `route_mode`, `skill`, `level`, `procedure`, `base`, `autonomy`, `directive`, `evidence` |
-| `universal-router "<task>"` | Text hint: `[universal-router/<mode>] <skill> \| <procedure> <base>` plus an `Autonomy:` line |
-| `universal-router --why "<task>"` | JSON evidence only: matched rule, matched text, current autonomy |
-| `universal-router --list` | The 17 skill names |
-| `universal-router --checklist <skill>` | Quick checklist for one skill |
-| `universal-router --skill <skill>` | Full manual for one skill |
-| `universal-router --mode` / `--mode <mode>` | Show or set the autonomy mode |
+| `tinypowers --json "<task>"` | JSON decision: `route_mode`, `skill`, `level`, `procedure`, `base`, `autonomy`, `directive`, `evidence` |
+| `tinypowers "<task>"` | Text hint: `[universal-router/<mode>] <skill> \| <procedure> <base>` plus an `Autonomy:` line |
+| `tinypowers --why "<task>"` | JSON evidence only: matched rule, matched text, current autonomy |
+| `tinypowers --list` | The 17 skill names |
+| `tinypowers --checklist <skill>` | Quick checklist for one skill |
+| `tinypowers --skill <skill>` | Full manual for one skill |
+| `tinypowers --mode` / `--mode <mode>` | Show or set the autonomy mode |
 
-Tasks may also arrive on stdin when no argument is given (capped at 8 MiB). Exit codes: `0` routed or switched, `2` usage or I/O error, `3` no route (silent: proceed without a workflow). Saying "skip universal-router" or setting `UNIVERSAL_ROUTER_OFF=1` forces silence.
+Tasks may also arrive on stdin when no argument is given (capped at 8 MiB). Exit codes: `0` routed or switched, `2` usage or I/O error, `3` no route (silent: proceed without a workflow). Saying "skip tinypowers" or setting `TINYPOWERS_OFF=1` (or `UNIVERSAL_ROUTER_OFF=1`) forces silence.
 
-Procedure tiers: `short` ships in the hint for routine work, `checklist` serves gates and reviews, `full` prints the complete manual for complex work. Saying an exact skill name routes straight to it; `universal-router debug` selects a mode directly; `universal-router checklist <skill>` selects the checklist tier.
+Procedure tiers: `short` ships in the hint for routine work, `checklist` serves gates and reviews, `full` prints the complete manual for complex work. Saying an exact skill name routes straight to it; `tinypowers debug` selects a mode directly; `tinypowers checklist <skill>` selects the checklist tier. Naming the skill still works too: `universal-router debug` and `universal-router checklist <skill>` are aliases for the same routes.
 
 ## Autonomy modes
 
@@ -45,7 +45,7 @@ A mode phrase may prefix a task ("human mode: fix the failing test") to switch a
 
 The standalone install is the core binary plus the single skill. Two steps work everywhere, with no other host code:
 
-1. Put the `universal-router` binary somewhere on the agent's PATH (or reference its absolute path in the skill).
+1. Put the `tinypowers` binary (`tinypowers.exe` on Windows) somewhere on the agent's PATH (or reference its absolute path in the skill).
 2. Copy the `universal-router/` skill folder into the directory where your agent discovers skills (for example `~/.claude/skills`, `~/.codex/skills`, `~/.config/muse/skills`, or your host's equivalent), or paste `SKILL.md` into the agent's instructions. A pasted skill without the binary still works through its built-in fallback table, but the binary is what serves full procedures.
 
 The OpenCode v2 shim at `adapters/opencode-v2/` is optional and separate from this standalone install; skip it unless you use OpenCode v2.
@@ -54,22 +54,29 @@ The router never grants permission to spawn workers, publish, or delete anything
 
 ## Optional OpenCode v2 shim
 
-`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'universal-router', setup(ctx) }`. On setup it registers `universal-router/SKILL.md` through `ctx.skill.transform` when that API exists (read-only; host skill objects and paths are never mutated), and when the binary is found beside the repo root or on PATH it adds a `ctx.session.hook` on `context` (falling back to `compaction`, then `generate`) that pipes the task on stdin to the binary and returns its text hint. Missing binary, exit 3, `UNIVERSAL_ROUTER_OFF`/`TINYPOWERS_OFF`, or missing APIs make it a silent no-op, and it never throws into the host. Point your OpenCode v2 plugin config at `adapters/opencode-v2/index.js`. Smoke test: `node --test adapters/opencode-v2/index.test.js`.
+`adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'universal-router', setup(ctx) }`, with `setup` async. It uses the installed plugin contract, and every registration is awaited internally and swallowed so a broken host can never see a throw:
+
+- `ctx.skill.transform(cb)` hands the callback an editor. The callback calls `editor.get('universal-router')`, checks `editor.list()`, and only then `editor.add(skill)` with `{ id, name, description, path, content }` read from `universal-router/SKILL.md`. Nothing host-owned is replaced or mutated.
+- `ctx.session.hook('context', cb)` hands the callback a mutable request. When the binary resolves beside the repo root or on PATH, the shim reads the latest user task, pipes it to `tinypowers` on stdin, and pushes `{ type: 'text', text: hint }` onto `request.system` (guarded by `Array.isArray`).
+
+Missing binary, exit 3, `TINYPOWERS_OFF`/`UNIVERSAL_ROUTER_OFF`, or missing APIs make it a silent no-op. Point your OpenCode v2 plugin config at `adapters/opencode-v2/index.js`. Smoke test: `node --test adapters/opencode-v2/index.test.js`.
 
 ## Migrating from tinypowers 1.1.2
 
 Named skills and their manual contents are unchanged (the same 17 manuals, embedded verbatim; rebuild the binary to pick up manual edits). What changed:
 
+- The canonical artifact is the `tinypowers` binary (`tinypowers.exe` on Windows); the executable is no longer called `universal-router` and no alias binary is shipped. The skill id and name stay `universal-router`, and the module is now `tinypowers`.
+
 - The hint prefix is `[universal-router/<mode>]` instead of `[tinypowers/<mode>]`.
 - All old per-host plugins, hooks, adapters, and generated cards are gone. Remove the old tinypowers plugin or skill copies from your host configuration, then install the binary and the single skill as above. The only host code now is the optional OpenCode v2 shim in `adapters/opencode-v2/`.
-- `tinypowers checklist <skill>` still works; `universal-router checklist <skill>` is the new spelling. `TINYPOWERS_OFF=1` and "skip tinypowers" are still honored alongside the new names.
+- `tinypowers checklist <skill>` is the canonical spelling; `universal-router checklist <skill>` still routes. `TINYPOWERS_OFF=1` and "skip tinypowers" stay honored.
 - The Python module API (`route()`, `procedure()`, `select()`) is replaced by the CLI and `--json` output.
 - The source-preview helper (`context()`) and the Champion-specific `champion_hint()` are dropped. Harnesses that used them should call `--json` and keep owning file access and execution themselves, passing the task on stdin.
 
 ## Building and testing
 
 ~~~sh
-go build -o universal-router .
+go build -o tinypowers .
 go test ./...
 ~~~
 

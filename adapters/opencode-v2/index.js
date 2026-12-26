@@ -1,7 +1,8 @@
-// OpenCode v2 compatibility shim for universal-router.
-// One binary plus one skill: this file only registers universal-router/SKILL.md
-// and, when the binary is present, injects a routed hint. It never throws into
-// the host and never mutates host-owned inputs.
+// OpenCode v2 compatibility shim for tinypowers.
+// One binary plus one skill: this file registers the universal-router skill
+// through ctx.skill.transform and, when the tinypowers binary is present,
+// pushes a routed hint onto the request system parts via ctx.session.hook.
+// It never throws into the host and never mutates host-owned inputs.
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
@@ -11,13 +12,14 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
 const SKILL_PATH = path.join(REPO_ROOT, 'universal-router', 'SKILL.md');
-const BIN_NAME = 'universal-router';
+const BIN_NAME = 'tinypowers';
+const SKILL_ID = 'universal-router';
 
 function truthy(v) {
   return ['1', 'true', 'yes', 'on'].includes(String(v ?? '').trim().toLowerCase());
 }
 
-function isOff(env) {
+export function isOff(env) {
   const e = env || {};
   return truthy(e.UNIVERSAL_ROUTER_OFF) || truthy(e.TINYPOWERS_OFF);
 }
@@ -54,13 +56,15 @@ export function resolveBinary(env = process.env, roots = [REPO_ROOT]) {
   return null;
 }
 
-function loadSkill() {
+// Skill.Info shape: { id, name, description?, path (absolute), content }.
+export function loadSkill() {
   try {
     const content = readFileSync(SKILL_PATH, 'utf8');
     const m = /^description:\s*(.+)$/m.exec(content);
     return {
-      name: 'universal-router',
-      description: m ? m[1].trim() : 'Route tasks through the universal-router binary.',
+      id: SKILL_ID,
+      name: SKILL_ID,
+      description: m ? m[1].trim() : 'Route tasks through the tinypowers binary.',
       path: SKILL_PATH,
       content,
     };
@@ -69,60 +73,8 @@ function loadSkill() {
   }
 }
 
-function skillEntry(skill) {
-  return {
-    name: 'universal-router',
-    id: 'universal-router',
-    description: skill.description,
-    path: skill.path,
-    content: skill.content,
-  };
-}
-
-// Read-only transform: returns new values, never edits the input or its items.
-export function makeSkillTransform(skill) {
-  return function transform(input) {
-    try {
-      if (!skill) return input;
-      const entry = skillEntry(skill);
-      if (Array.isArray(input)) {
-        const out = input
-          .filter((s) => !(s && (s.id === 'universal-router' || s.name === 'universal-router')))
-          .map((s) => (s && typeof s === 'object' ? { ...s } : s));
-        out.push(entry);
-        return out;
-      }
-      if (input && typeof input === 'object' && Array.isArray(input.skills)) {
-        return { ...input, skills: transform(input.skills) };
-      }
-      if (input && typeof input === 'object') {
-        if (typeof input.name === 'string' || typeof input.id === 'string') {
-          if (input.name === 'universal-router' || input.id === 'universal-router') {
-            return { ...input, ...entry };
-          }
-          return input;
-        }
-        const existing = input['universal-router'];
-        if (existing && typeof existing === 'object') {
-          return { ...input, 'universal-router': { ...existing, ...entry } };
-        }
-        return { ...input, 'universal-router': entry };
-      }
-      if (typeof input === 'string' && /^name:\s*universal-router\b/m.test(input)) {
-        return skill.content;
-      }
-      return input;
-    } catch {
-      return input;
-    }
-  };
-}
-
-function quoteCmd(bin) {
-  return /\s/.test(bin) ? '"' + bin + '"' : bin;
-}
-
-// Run the binary with the task on stdin. Returns '' for any non-route outcome.
+// Run the binary with the task on stdin. '' means no hint: any non-route
+// outcome, OFF env, or a missing binary.
 export function hintForTask(task, opts = {}) {
   try {
     const env = opts.env || process.env;
@@ -132,7 +84,7 @@ export function hintForTask(task, opts = {}) {
     const binary = 'binary' in opts ? opts.binary : resolveBinary(env);
     if (!binary) return '';
     const win = process.platform === 'win32';
-    const r = spawnSync(win ? quoteCmd(binary) : binary, [], {
+    const r = spawnSync(win ? '"' + binary + '"' : binary, [], {
       input: text,
       encoding: 'utf8',
       timeout: opts.timeout ?? 4000,
@@ -142,8 +94,7 @@ export function hintForTask(task, opts = {}) {
       maxBuffer: 1 << 20,
     });
     if (r.error || r.status !== 0) return '';
-    const out = String(r.stdout || '').trim();
-    return out;
+    return String(r.stdout || '').trim();
   } catch {
     return '';
   }
@@ -178,40 +129,63 @@ function taskFrom(payload) {
   return '';
 }
 
-function setup(ctx) {
-  const safe = (fn) => {
-    try {
-      fn();
-    } catch {}
-  };
-  safe(() => {
-    const env = ctx && typeof ctx === 'object' && ctx.env && typeof ctx.env === 'object' ? ctx.env : process.env;
-    safe(() => {
-      const skill = loadSkill();
-      const transform = ctx?.skill?.transform;
-      if (skill && typeof transform === 'function') transform(makeSkillTransform(skill));
-    });
-    safe(() => {
-      if (isOff(env)) return;
-      const hook = ctx?.session?.hook;
-      if (typeof hook !== 'function') return;
-      const handler = async (payload) => {
+function reject(promise) {
+  try {
+    if (promise && typeof promise.then === 'function') promise.then(undefined, () => {});
+  } catch {}
+}
+
+// ctx.skill.transform(cb) hands an editor that the callback mutates in place.
+export function registerSkill(ctx) {
+  try {
+    const transform = ctx?.skill?.transform;
+    if (typeof transform !== 'function') return false;
+    const skill = loadSkill();
+    if (!skill) return false;
+    reject(
+      transform((editor) => {
         try {
-          const task = taskFrom(payload);
-          if (!task) return undefined;
-          return hintForTask(task, { env }) || undefined;
-        } catch {
-          return undefined;
-        }
-      };
-      for (const ev of ['context', 'compaction', 'generate']) {
-        try {
-          hook(ev, handler);
-          break;
+          if (!editor || typeof editor.get !== 'function' || typeof editor.add !== 'function') return;
+          if (editor.get(SKILL_ID)) return;
+          const listed = typeof editor.list === 'function' ? editor.list() : [];
+          if (Array.isArray(listed) && listed.some((s) => s && (s.id === SKILL_ID || s.name === SKILL_ID))) return;
+          editor.add({ ...skill });
         } catch {}
-      }
-    });
-  });
+      })
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ctx.session.hook(name, cb) hands a mutable request; push a text part on system.
+export function registerHook(ctx, env) {
+  try {
+    if (isOff(env)) return false;
+    const hook = ctx?.session?.hook;
+    if (typeof hook !== 'function') return false;
+    if (!resolveBinary(env)) return false;
+    reject(
+      hook('context', async (input) => {
+        try {
+          if (!input || !Array.isArray(input.system)) return;
+          const hint = hintForTask(taskFrom(input), { env });
+          if (!hint) return;
+          input.system.push({ type: 'text', text: hint });
+        } catch {}
+      })
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function setup(ctx) {
+  const env = ctx && typeof ctx === 'object' && ctx.env && typeof ctx.env === 'object' ? ctx.env : process.env;
+  registerSkill(ctx);
+  registerHook(ctx, env);
 }
 
 export default { id: 'universal-router', setup };

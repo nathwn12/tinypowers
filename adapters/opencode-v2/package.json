@@ -1,7 +1,7 @@
 {
-  "name": "universal-router-opencode-v2",
+  "name": "tinypowers-opencode-v2",
   "version": "1.0.0",
-  "description": "Bare-minimum OpenCode v2 compatibility shim for universal-router.",
+  "description": "Bare-minimum OpenCode v2 compatibility shim for tinypowers.",
   "type": "module",
   "main": "index.js",
   "exports": {

@@ -11,22 +11,22 @@ import (
 
 const version = "1.0.0"
 
-const usageText = `universal-router - provider-agnostic task router
+const usageText = `tinypowers - provider-agnostic task router
 
 Usage:
-  universal-router <task>            print routed hint (task may also come on stdin)
-  universal-router --json <task>     print routing decision as JSON
-  universal-router --why <task>      print route evidence as JSON
-  universal-router --list            list the 17 skill names
-  universal-router --checklist <skill>  print quick checklist for a skill
-  universal-router --skill <skill>      print full manual for a skill
-  universal-router --mode               show current autonomy mode
-  universal-router --mode <mode>        set autonomy mode: human, agent, ultra
-  universal-router --version
-  universal-router --help
+  tinypowers <task>               print routed hint (task may also come on stdin)
+  tinypowers --json <task>        print routing decision as JSON
+  tinypowers --why <task>         print route evidence as JSON
+  tinypowers --list               list the 17 skill names
+  tinypowers --checklist <skill>  print quick checklist for a skill
+  tinypowers --skill <skill>      print full manual for a skill
+  tinypowers --mode               show current autonomy mode
+  tinypowers --mode <mode>        set autonomy mode: human, agent, ultra
+  tinypowers --version
+  tinypowers --help
 
 Exit codes: 0 = routed or switched, 2 = usage or I/O error, 3 = no route.
-Say "skip universal-router" (or set UNIVERSAL_ROUTER_OFF=1) to stay silent.
+Say "skip tinypowers" (or set TINYPOWERS_OFF=1) to stay silent.
 Autonomy modes switch by chat phrase: "human mode", "agent mode", "ultra mode".
 `
 
@@ -40,7 +40,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		task, err := readStdin(stdin)
 		if err != nil {
-			fmt.Fprintf(stderr, "universal-router: %v\n", err)
+			fmt.Fprintf(stderr, "tinypowers: %v\n", err)
 			return 2
 		}
 		if strings.TrimSpace(task) == "" {
@@ -65,7 +65,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if len(args) != 1 {
 			return usageErr(stderr)
 		}
-		fmt.Fprintf(stdout, "universal-router %s\n", version)
+		fmt.Fprintf(stdout, "tinypowers %s\n", version)
 		return 0
 	case "--help", "-h", "help":
 		if len(args) != 1 {
@@ -81,14 +81,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "--why":
 		task, err := taskFrom(args[1:], stdin)
 		if err != nil {
-			fmt.Fprintf(stderr, "universal-router: %v\n", err)
+			fmt.Fprintf(stderr, "tinypowers: %v\n", err)
 			return 2
 		}
 		return handleWhy(task, stdout, stderr)
 	case "--json":
 		task, err := taskFrom(args[1:], stdin)
 		if err != nil {
-			fmt.Fprintf(stderr, "universal-router: %v\n", err)
+			fmt.Fprintf(stderr, "tinypowers: %v\n", err)
 			return 2
 		}
 		return handleTask(task, true, stdout, stderr)
@@ -106,7 +106,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return handleMode(args[1:], stdout, stderr)
 	default:
 		if strings.HasPrefix(args[0], "--") || strings.HasPrefix(args[0], "-") {
-			fmt.Fprintf(stderr, "universal-router: unknown flag %s\n", args[0])
+			fmt.Fprintf(stderr, "tinypowers: unknown flag %s\n", args[0])
 			return usageErr(stderr)
 		}
 		return handleTask(strings.Join(args, " "), false, stdout, stderr)
@@ -151,7 +151,7 @@ func taskFrom(parts []string, stdin io.Reader) (string, error) {
 func printProcedure(name, level string, stdout, stderr io.Writer) int {
 	proc, err := procedure(name, level)
 	if err != nil {
-		fmt.Fprintf(stderr, "universal-router: %v\n", err)
+		fmt.Fprintf(stderr, "tinypowers: %v\n", err)
 		return 2
 	}
 	fmt.Fprintln(stdout, proc)
@@ -219,11 +219,11 @@ func handleMode(args []string, stdout, stderr io.Writer) int {
 	}
 	canon, valid := canonAutonomy(args[0])
 	if !valid {
-		fmt.Fprintf(stderr, "universal-router: unknown autonomy mode %q (want human, agent, or ultra)\n", args[0])
+		fmt.Fprintf(stderr, "tinypowers: unknown autonomy mode %q (want human, agent, or ultra)\n", args[0])
 		return 2
 	}
 	if err := saveAutonomy(canon); err != nil {
-		fmt.Fprintf(stderr, "universal-router: cannot persist mode: %v\n", err)
+		fmt.Fprintf(stderr, "tinypowers: cannot persist mode: %v\n", err)
 		return 2
 	}
 	fmt.Fprintf(stdout, "Autonomy: %s mode. %s\n", canon, directiveFor(canon))
@@ -250,10 +250,10 @@ func handleTask(task string, asJSON bool, stdout, stderr io.Writer) int {
 	if canon, rest, ok := detectModeSwitch(task); ok {
 		if err := saveAutonomy(canon); err != nil {
 			if strings.TrimSpace(rest) == "" {
-				fmt.Fprintf(stderr, "universal-router: cannot persist mode: %v\n", err)
+				fmt.Fprintf(stderr, "tinypowers: cannot persist mode: %v\n", err)
 				return 2
 			}
-			fmt.Fprintf(stderr, "universal-router: cannot persist mode: %v\n", err)
+			fmt.Fprintf(stderr, "tinypowers: cannot persist mode: %v\n", err)
 			requested = canon
 			switched = canon
 		} else {
@@ -271,7 +271,7 @@ func handleTask(task string, asJSON bool, stdout, stderr io.Writer) int {
 	var ev evidence
 	hint, mode, err := routeText(task, false, &ev)
 	if err != nil {
-		fmt.Fprintf(stderr, "universal-router: %v\n", err)
+		fmt.Fprintf(stderr, "tinypowers: %v\n", err)
 		return 2
 	}
 	if mode == "" {
@@ -285,7 +285,7 @@ func handleTask(task string, asJSON bool, stdout, stderr io.Writer) int {
 		level := levelFor(task)
 		proc, perr := procedure(r.skill, level)
 		if perr != nil {
-			fmt.Fprintf(stderr, "universal-router: %v\n", perr)
+			fmt.Fprintf(stderr, "tinypowers: %v\n", perr)
 			return 2
 		}
 		return writeJSON(stdout, routePayload{

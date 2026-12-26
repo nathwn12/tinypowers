@@ -631,7 +631,7 @@ func TestRunCLI(t *testing.T) {
 		errBuf.Reset()
 		return run(args, strings.NewReader(""), &out, &errBuf)
 	}
-	if code := runCmd("--version"); code != 0 || !strings.Contains(out.String(), "universal-router 1.0.0") {
+	if code := runCmd("--version"); code != 0 || !strings.Contains(out.String(), "tinypowers 1.0.0") {
 		t.Errorf("--version exit=%d out=%q", code, out.String())
 	}
 	if code := runCmd("--list"); code != 0 || len(strings.Split(strings.TrimSpace(out.String()), "\n")) != 17 {
