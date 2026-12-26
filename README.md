@@ -52,6 +52,18 @@ For OpenCode V2, add `"tiny-powers@git+https://github.com/nathwn12/tinypowers.gi
 
 The router never grants permission to spawn workers, publish, or delete anything. Explicit user scope, tool restrictions, and output format always outrank it.
 
+## Muse Code
+
+Install the official native plugin from the git marketplace (the repo publishes `marketplace.json` with an integrity digest for `muse-plugin/`):
+
+~~~sh
+muse plugins marketplace add tinypowers https://github.com/nathwn12/tinypowers.git
+muse plugins install tiny-powers@tinypowers
+muse plugins approve tiny-powers
+~~~
+
+The plugin contributes a `tiny-powers` skill, a `/tiny-powers-route` command, and a `UserPromptSubmit` hook that injects the matched mode, skill procedure, and autonomy directive without blocking prompts. The old absolute-path staging flow is retired. Full details: [adapters/muse.md](adapters/muse.md).
+
 ## Optional OpenCode v2 shim
 
 `adapters/opencode-v2/` is the only host-specific code left: a bare-minimum ESM shim whose default export is `{ id: 'tiny-powers', setup(ctx) }`, with `setup` async. It uses the installed plugin contract. Each registration is attached with its rejection swallowed inside a try/catch, so a broken host never sees a throw; setup returns without waiting for the Registration promises to settle:

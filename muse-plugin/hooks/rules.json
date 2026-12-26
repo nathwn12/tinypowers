@@ -1,0 +1,319 @@
+{
+  "baseDirective": "Honor scope, permissions, tools and format. Verify. Use the checklist for gates, full skill for complex work.",
+  "directives": {
+    "human": "Gated: ask the user before ambiguous or consequential choices; checkpoint before acting; do not proceed on assumptions.",
+    "agent": "Autonomous within scope: decide reversible details yourself and proceed without asking; stop only for destructive, irreversible, or out-of-scope actions.",
+    "ultra": "Full autonomy (YOLO): never ask clarifying questions; take the best reversible option and proceed; escalate only on irreversible harm or exhausted retries."
+  },
+  "defaultAutonomy": "agent",
+  "offPattern": "\\b(?:(?:skip|disable|no|without) (?:tinypowers|universal-router))\\b",
+  "negatedPattern": "\\b(?:no|without|never|avoid|do not|don't|don't use|do not use|don't spawn|do not spawn)\\s+(?:(?:any|other)\\s+)?(?:(?:tools?|shell|files?|(?:file\\s+)?(?:changes?|edits?|writes?))(?:\\s*,\\s*(?:(?:or|and)\\s+)?|\\s+(?:or|and)\\s+)){0,6}(?:delegat\\w*|sub-?agents?|parallel agents?|orchestrat\\w*)\\b",
+  "actionPattern": "\\b(?:(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review))\\b",
+  "rules": [
+    {
+      "mode": "diagnose",
+      "pattern": "diagnose (?:tinypowers|superpowers)|missed skill|skill routing|session went wrong",
+      "skill": "diagnosing-superpowers"
+    },
+    {
+      "mode": "design",
+      "pattern": "brainstorm\\w*|design|explore options|ideate",
+      "skill": "brainstorming"
+    },
+    {
+      "mode": "workers",
+      "pattern": "subagent.driven|implement with agents|agent.driven development",
+      "skill": "subagent-driven-development"
+    },
+    {
+      "mode": "feedback",
+      "pattern": "review feedback|review comments?|address (?:the )?review|respond to review",
+      "skill": "receiving-code-review"
+    },
+    {
+      "mode": "finish",
+      "pattern": "finish (?:the )?branch|merge (?:the )?branch|open (?:a )?pr|pull request creation|prepare (?:a )?release",
+      "skill": "finishing-a-development-branch"
+    },
+    {
+      "mode": "loop",
+      "pattern": "retry loop|repair loop|iterate until|repeat until|keep trying|same failure|failed twice|stuck in a loop|repeated failures?",
+      "skill": "bounded-repair"
+    },
+    {
+      "mode": "orchestrate",
+      "pattern": "orchestrat\\w*|delegat(?:e|ion|ing)|coordinate workers?|multi[- ]agent|parallelize|fan.out|parallel agents?|dispatch agents?",
+      "skill": "dispatching-parallel-agents"
+    },
+    {
+      "mode": "isolate",
+      "pattern": "worktrees?",
+      "skill": "using-git-worktrees"
+    },
+    {
+      "mode": "execute",
+      "pattern": "execute (?:the |this )?plan|implement (?:the |this )?plan|carry out (?:the )?plan",
+      "skill": "executing-plans"
+    },
+    {
+      "mode": "skill",
+      "pattern": "(?:write|add|create|edit|test|improve) (?:a |the )?skill|skill routing|diagnose tinypowers",
+      "skill": "writing-skills"
+    },
+    {
+      "mode": "review",
+      "pattern": "review|audit|critique|inspect|read-only",
+      "skill": "requesting-code-review"
+    },
+    {
+      "mode": "debug",
+      "pattern": "fix|debug|bug|fails?|failed|failing|broken|crash\\w*|regression|error\\w*|flaky|repair|troubleshoot",
+      "skill": "systematic-debugging"
+    },
+    {
+      "mode": "speed",
+      "pattern": "optim\\w*|slow\\w*|latency|performance|faster|benchmark\\w*",
+      "skill": "measuring-performance"
+    },
+    {
+      "mode": "plan",
+      "pattern": "plan|architect\\w*|specification",
+      "skill": "writing-plans"
+    },
+    {
+      "mode": "build",
+      "pattern": "tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\\s+[\\w./-]+",
+      "skill": "test-driven-development"
+    },
+    {
+      "mode": "verify",
+      "pattern": "(?:verify|validate|confirm|prove|check)\\s+[\\w./-]+",
+      "skill": "verification-before-completion"
+    },
+    {
+      "mode": "act",
+      "pattern": "^\\s*(?:please )?(?:(?:use|invoke|activate|run) )?(?:tinypowers|universal-router)(?:\\s*,\\s*go)?[.!]?\\s*$",
+      "skill": "using-superpowers"
+    }
+  ],
+  "intents": [
+    {
+      "key": "off",
+      "pattern": "\\b(?:(?:skip|disable|no|without) (?:tinypowers|universal-router))\\b"
+    },
+    {
+      "key": "review",
+      "pattern": "^\\s*(?:please )?(?:review|audit|inspect) [^\\n]{1,180}[.:!?]\\s*\\n"
+    },
+    {
+      "key": "verify",
+      "pattern": "^\\s*(?:please )?(?:verify|validate|confirm) [^\\n]{1,180}[.:!?]\\s*\\n"
+    },
+    {
+      "key": "debug",
+      "pattern": "^\\s*(?:please )?(?:fix|debug|reproduce|troubleshoot) [^\\n]{1,180}[.:!?]\\s*\\n"
+    },
+    {
+      "key": "plan",
+      "pattern": "^\\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\\b[^\\n]{0,170}[.:!?]\\s*\\n"
+    },
+    {
+      "key": "build",
+      "pattern": "^\\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\\b[^\\n]{0,160}[.:!?]\\s*\\n"
+    },
+    {
+      "key": "explicit",
+      "pattern": "^\\s*(?:please\\s+)?(?:(?:use|invoke|activate)\\s+)?(?:tinypowers|universal-router)\\s+(?:checklist\\s+)?(?:diagnose|design|workers|feedback|finish|loop|orchestrate|isolate|execute|skill|review|debug|speed|plan|build|verify|act)\\b"
+    },
+    {
+      "key": "none",
+      "pattern": "^\\s*(?:please\\s+)?(?:translate|rephrase|paraphrase|proofread|thanks?|thank you|summari[sz]e)\\b"
+    },
+    {
+      "key": "none",
+      "pattern": "^\\s*(?:please )?(?:write|compose|draft|make|create|give me)\\b.{0,64}\\b(?:poem|greeting|birthday card|song|recipe|book review|movie review|haiku|short story|cover letter)\\b"
+    },
+    {
+      "key": "none",
+      "pattern": "^\\s*(?:please\\s+)?(?:add|sum|subtract|multiply|divide)\\s+(?:[-+]?\\d+(?:\\.\\d+)?\\s*(?:[+*/-]|(?:to|and|from|by)\\s+[-+]?\\d)|[\\w-]+\\s+(?:to|and|from)\\s+(?:one|two|three|four|five|six|seven|eight|nine|ten)\\b)"
+    },
+    {
+      "key": "question",
+      "pattern": "^\\s*(?:(?:hey|hi|hello|quick\\s+q|quick\\s+question|tell\\s+me)\\b[^?\\n]{0,64}?\\s*)?(?:(?:can|could|would) you\\s+)?(?:what(?:\\s+(?:is|are|does|would))?|explain|define|why (?:is|does)|how (?:do i|does|can i|would|could|can we)|(?:is|would|could|might) there (?:be )?(?:any |a )?way|(?:are )?you aware|do you (?:have|know|support|use)|can (?:i|we)|is it possible|could we)\\b"
+    },
+    {
+      "key": "named",
+      "pattern": "\\b(?:diagnosing-superpowers|brainstorming|subagent-driven-development|receiving-code-review|finishing-a-development-branch|bounded-repair|dispatching-parallel-agents|using-git-worktrees|executing-plans|writing-skills|requesting-code-review|systematic-debugging|measuring-performance|writing-plans|test-driven-development|verification-before-completion|using-superpowers)\\b"
+    },
+    {
+      "key": "none",
+      "pattern": "^\\s*(?:please )?(?:make|check|add|write|update|change|create|code|feature|test|tests|testing|edit|build)[.!?]*\\s*$"
+    },
+    {
+      "key": "review",
+      "pattern": "^\\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\\b"
+    },
+    {
+      "key": "act",
+      "pattern": "^\\s*(?:please )?(?:(?:use|invoke|activate|run) )?(?:tinypowers|universal-router)(?:\\s*,\\s*go)?[.!]?\\s*$"
+    },
+    {
+      "key": "execute",
+      "pattern": "\\b(?:(?:execute|implement|follow|carry out|run|apply) (?:the |this |our )?(?:existing |approved |saved )?plan|plan (?:document|file).{0,160}(?:execute\\w*|implement\\w*))\\b"
+    },
+    {
+      "key": "orchestrate",
+      "pattern": "\\b(?:(?:unrelated|independent|separate) (?:issues|investigations|failures|tasks|problems|bugs|workstreams)|(?:split|distribute).{0,80}(?:workers|agents))\\b"
+    },
+    {
+      "key": "plan",
+      "pattern": "\\b(?:(?:multiple|several|many) (?:steps|stages|phases)|multi[- ]step|implementation plan|write (?:a |the )?plan)\\b"
+    },
+    {
+      "key": "verify",
+      "pattern": "^\\s*(?:please\\s+)?(?:confirm|verify|validate|check whether|prove)\\b"
+    },
+    {
+      "key": "speed",
+      "pattern": "\\b(?:speed up|(?:reduce|cut|lower|measure|profile|compare|trim).{0,40}(?:token (?:costs?|usage|count|budget)|tokens|cpu usage|prompt size|inference cost))\\b"
+    },
+    {
+      "key": "speed",
+      "pattern": "\\b(?:(?:reduce|improve|optimi[sz]e|measure|profile).{0,48}(?:latency|performance|throughput|memory|startup|runtime))\\b"
+    },
+    {
+      "key": "diagnose",
+      "pattern": "\\b(?:diagnose (?:tinypowers|superpowers)|missed skill|skill routing|session went wrong)\\b"
+    },
+    {
+      "key": "design",
+      "pattern": "\\b(?:brainstorm\\w*|design|explore options|ideate)\\b"
+    },
+    {
+      "key": "workers",
+      "pattern": "\\b(?:subagent.driven|implement with agents|agent.driven development)\\b"
+    },
+    {
+      "key": "feedback",
+      "pattern": "\\b(?:review feedback|review comments?|address (?:the )?review|respond to review)\\b"
+    },
+    {
+      "key": "finish",
+      "pattern": "\\b(?:finish (?:the )?branch|merge (?:the )?branch|open (?:a )?pr|pull request creation|prepare (?:a )?release)\\b"
+    },
+    {
+      "key": "loop",
+      "pattern": "\\b(?:retry loop|repair loop|iterate until|repeat until|keep trying|same failure|failed twice|stuck in a loop|repeated failures?)\\b"
+    },
+    {
+      "key": "orchestrate",
+      "pattern": "\\b(?:orchestrat\\w*|delegat(?:e|ion|ing)|coordinate workers?|multi[- ]agent|parallelize|fan.out|parallel agents?|dispatch agents?)\\b"
+    },
+    {
+      "key": "isolate",
+      "pattern": "\\b(?:worktrees?)\\b"
+    },
+    {
+      "key": "execute",
+      "pattern": "\\b(?:execute (?:the |this )?plan|implement (?:the |this )?plan|carry out (?:the )?plan)\\b"
+    },
+    {
+      "key": "skill",
+      "pattern": "\\b(?:(?:write|add|create|edit|test|improve) (?:a |the )?skill|skill routing|diagnose tinypowers)\\b"
+    },
+    {
+      "key": "review",
+      "pattern": "\\b(?:review|audit|critique|inspect|read-only)\\b"
+    },
+    {
+      "key": "debug",
+      "pattern": "\\b(?:fix|debug|bug|fails?|failed|failing|broken|crash\\w*|regression|error\\w*|flaky|repair|troubleshoot)\\b"
+    },
+    {
+      "key": "speed",
+      "pattern": "\\b(?:optim\\w*|slow\\w*|latency|performance|faster|benchmark\\w*)\\b"
+    },
+    {
+      "key": "plan",
+      "pattern": "\\b(?:plan|architect\\w*|specification)\\b"
+    },
+    {
+      "key": "verify",
+      "pattern": "\\b(?:(?:verify|validate|confirm|prove|check)\\s+[\\w./-]+)\\b"
+    },
+    {
+      "key": "build",
+      "pattern": "\\b(?:tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\\s+[\\w./-]+)\\b"
+    }
+  ],
+  "procedures": {
+    "bounded-repair": {
+      "short": "Track the failing check, hypothesis and budget. Change diagnosis on repeated failure. Reserve a final verification run. Stop on proof, missing authority or exhausted budget.",
+      "checklist": "- Reproduce smallest failing input + passing control; record error, revision, first bad boundary.\n- State falsifiable hypothesis; change one cause only and compare failure fingerprint.\n- If fingerprint repeats, shrink reproduction or change probe; never relax acceptance criteria.\n- Reserve final verification from clean state; stop on proof, missing authority, or exhausted budget.\n- Read full manual when multi-component or budget is tight; respect host/user permissions and scope."
+    },
+    "brainstorming": {
+      "short": "Identify the user outcome and constraints. Compare feasible designs. For reversible details choose a default. Resolve consequential ambiguity before building.",
+      "checklist": "- Look before asking: check request, code, docs; ask only questions that change what gets built.\n- Lay out approaches in their own message; state defaults aloud, never silently fill them in.\n- Play back understanding, size the work, and get approval of approach/design before building.\n- Write approved design doc only as approved; then hand off to planning, do not implement early.\n- Read full manual when scope is non-trivial, visual help may aid, or work grows mid-task; respect host/user permissions."
+    },
+    "diagnosing-superpowers": {
+      "short": "Trace the first divergence between request and actions. Separate routing, tool, and reasoning failures. Redact private evidence and reproduce before proposing a fix.",
+      "checklist": "- Intake: name session(s), turn range, expected vs actual, and observable (time, tokens, repeats, action).\n- Locate transcripts by verified absolute paths; confirm by first prompt/timestamp, list rejected candidates.\n- Cite path:line for every finding; numbers only from transcripts or commands run, never memory.\n- Stay read-only: never modify/move/delete sessions, separate diagnosis from authorized repairs; redact private evidence.\n- Read full manual when bundle/export, subagents, or away-partner questions arise; export only on request; respect host/user permissions."
+    },
+    "dispatching-parallel-agents": {
+      "short": "Check delegation permission and map dependencies. Bound independent work, isolate writers, verify each result, then retest the combined change. Otherwise run sequentially.",
+      "checklist": "- Confirm 2+ truly independent domains, no shared state/sequential dependency; else run sequentially/single agent.\n- Give each agent focused prompt, isolated context, exact files/error and completion criteria; never inherit session history.\n- Dispatch in parallel only where permitted; isolate writers and bound scope/time.\n- Review each result, integrate carefully, retest combined change; verify reports against actual files/tests.\n- Read full manual for prompt structure, common mistakes, or when-not-to-use cases; respect host/user delegation permissions."
+    },
+    "executing-plans": {
+      "short": "Check the plan against current files. Execute ready steps in dependency order. Verify each acceptance check, revise on evidence, and reconcile the final diff with the plan.",
+      "checklist": "- Never start on main/master without explicit partner say-so; create branch/worktree first if required.\n- Re-read plan task, dependencies, files and acceptance checks against current code before acting.\n- Execute in order, one task at a time; prove each step with watched fail-then-pass test where applicable.\n- Log ledger/blockers, rule on evidence not stalls; stop only for destructive/security/out-of-scope/broken-plan gates.\n- Read full manual when setup, review package, final whole-branch review or finish steps apply; respect host/user permissions."
+    },
+    "finishing-a-development-branch": {
+      "short": "Verify branch, base, diff and fresh suite results. Preserve unrelated work. Respect the selected delivery method and require authorization for publication or cleanup.",
+      "checklist": "- Run full project test suite fresh; if failures, report and stop - no options menu before green.\n- Capture git status/diff, worktree/environment, and base branch while still in workspace.\n- List never-committed (porcelain) files; never delete/stash/clean them - keep and ask partner specifically.\n- Present complete options menu; execute only chosen option, verify merged/pushed result before cleanup.\n- Read full manual for merge/PR/keep/discard paths; cleanup only confirmed disposable worktrees; respect host/user permissions."
+    },
+    "measuring-performance": {
+      "short": "Measure a representative baseline, isolate the bottleneck and change one factor. Alternate run order, validate identical outputs, report regressions and separate startup from steady-state time.",
+      "checklist": "- Define end condition before timing: time to correct result, including retries; separate setup/startup/steady-state.\n- Pin revisions, inputs, provider, effort, tools, timeouts; keep original as control.\n- Include small, representative, adversarial, and held-out cases; record warm/cold separately.\n- Alternate baseline/candidate order, monotonic clock, retain raw samples incl. timeouts; validate identical outputs.\n- Report paired wins/losses, median/total time and quality separately; narrow claims to tested env; read full manual when tail/cost claims matter; respect host/user permissions."
+    },
+    "receiving-code-review": {
+      "short": "Reproduce each objection against the current implementation. Fix valid findings with regression checks. Explain disputed findings with evidence and identify unresolved risk.",
+      "checklist": "- READ fully, UNDERSTAND/restate, VERIFY against codebase before implementing anything.\n- EVALUATE each item technically for this codebase; ask when unclear - STOP, do not implement yet.\n- Check external reviewer suggestions with partner first; run YAGNI check for \"professional\" extras.\n- Implement one valid item at a time, test each; push back with evidence when unsound.\n- RESPOND technically, no performative agreement; acknowledge correct fixes plainly; read full manual for GitHub threads/disputes; respect host/user permissions."
+    },
+    "requesting-code-review": {
+      "short": "Inspect the actual change against requirements. Trace callers and test boundaries. Report reproducible defects with locations, impact and missing evidence. Respect read-only scope.",
+      "checklist": "- Request after major feature/before merge (also when stuck, pre-refactor baseline, complex bug fix).\n- Get exact BASE and HEAD SHAs (merge-base), inspect actual diff, not session history.\n- Give reviewer crafted context: requirements, files, tests, known risks; keep scope read-only.\n- Trace callers/boundaries; report reproducible defects with location, impact, evidence.\n- Never dispatch without delegation permission; read full manual for rationalizations/red flags; respect host/user permissions."
+    },
+    "subagent-driven-development": {
+      "short": "Check delegation permission. Give each worker an isolated task, dependencies and acceptance checks. Verify requirements before quality, retry only failed work, then integrate and retest.",
+      "checklist": "- Never on main/master without explicit partner say-so; set up plan workspace/ledger, record BASE before dispatch.\n- One fresh implementer per task only if delegation authorized; never parallel implementers, never nested dispatch.\n- Brief self-contained: exact task, interfaces, test cases, acceptance; spec + quality review after each task.\n- Generate review package from recorded BASE (never HEAD~1); fix loop on evidence, append ledger, mark todo.\n- Read full manual for model/review/final-review steps; stop only on destructive/security/outside-worktree/broken-plan; respect host/user permissions."
+    },
+    "systematic-debugging": {
+      "short": "Reproduce the failure. Trace the first incorrect state across boundaries. Test one cause at a time. Keep a failing regression check, repair the cause and rerun adjacent checks.",
+      "checklist": "- Iron law: NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST; complete Phase 1 before proposing fixes.\n- Reproduce reliably, trace first incorrect state across boundaries, gather evidence at each component edge.\n- Phase 2 pattern analysis: find working examples, compare differences; state single falsifiable hypothesis.\n- Phase 3 test one cause at a time; Phase 4 failing regression test first, fix cause, verify adjacent checks.\n- If 3+ fixes fail, STOP and question architecture; read full manual on red flags/no-root-cause; respect host/user permissions."
+    },
+    "test-driven-development": {
+      "short": "Define observable behavior. Run a minimal test and confirm it fails for the intended reason. Implement the smallest passing change, refactor and rerun affected tests.",
+      "checklist": "- Iron law: NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST; exceptions only with partner approval (prototype/generated/config).\n- RED: write one minimal test for observable behavior; Verify RED - watch it fail for intended reason, never skip.\n- GREEN: write simplest code to pass; Verify GREEN - watch it pass and other tests still pass.\n- REFACTOR only after green; keep tests passing, assert real behavior not mocks.\n- Read full manual when stuck, rationalizing, or test design is hard; respect host/user scope and permissions."
+    },
+    "using-git-worktrees": {
+      "short": "Check repository, branch and dirty state. Isolate changes only when allowed. Verify the baseline and preserve pre-existing work. Remove only confirmed disposable worktrees.",
+      "checklist": "- Detect existing isolation first (GIT_DIR vs GIT_COMMON, branch, submodule guard); never fight harness/native tools.\n- Prefer native worktree tools; use git fallback only if none, after verifying project-local dir is ignored.\n- If diverged/upstream unclear, stop and ask before resetting; preserve pre-existing/never-committed work.\n- Set up project and verify clean baseline tests before feature work; report worktree path/branch.\n- Read full manual for setup/cleanup commands and rationalizations; create/remove only when authorized; respect host/user permissions."
+    },
+    "using-superpowers": {
+      "short": "Route by intended outcome. Follow the named skill or select the smallest relevant workflow. Use additional procedures only when needed. Confirm the requested result with fresh evidence.",
+      "checklist": "- Honor a named skill first; otherwise route by intended outcome to smallest relevant workflow.\n- Order: debug failures before implementing, explore unclear designs before planning, test changes, verify before completion.\n- Skip process overhead for ordinary questions; add procedures only when needed.\n- Delegate only if authorized; consult host mapping in references/ for tool names.\n- Read full manual when routing/priority is ambiguous or multiple skills compete; respect host/user permissions."
+    },
+    "verification-before-completion": {
+      "short": "Choose a check that would fail if the claim were false. Run it on the final state. Inspect exit status, counts and output. Distinguish observed results from untested claims.",
+      "checklist": "- Iron law: NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE in this message.\n- Identify falsifying command, RUN it full/fresh on final state, READ output/exit/failure counts.\n- Verify output confirms claim; if NO state actual status with evidence, if YES claim WITH evidence.\n- Distinguish observed vs untested; never claim pass from prior runs, confidence, or partial checks.\n- Read full manual for red flags/rationalizations/key patterns (e.g. revert-fix); respect host/user permissions, scope, tool limits."
+    },
+    "writing-plans": {
+      "short": "Map requirements to acceptance checks. Identify dependencies and files. Order reversible steps, include failure cases, and stop at the plan when planning alone was requested.",
+      "checklist": "- Scope-check: split multi-subsystem specs into separate testable plans; map files/responsibilities/interfaces first.\n- Start plan with required header and Global Constraints; order bite-sized TDD tasks with exact files, names, tests.\n- Each step: one reasonable action, exact code/test/commands and expected output; include failure cases, DRY/YAGNI.\n- Self-review: spec coverage, placeholder scan, type/name consistency; fix gaps before handoff.\n- Save only to permitted path; stop at plan if planning alone requested; read full manual for structure/handoff; respect host/user permissions."
+    },
+    "writing-skills": {
+      "short": "Capture a missed trigger or bad response. Define the narrowest effective procedure. Test positive and near-miss prompts, then verify discovery in the actual host.",
+      "checklist": "- Prerequisite: understand test-driven-development first; Iron law: NO SKILL WITHOUT A FAILING TEST FIRST.\n- Define narrow trigger (\"Use when...\", symptoms first, never summarize skill) from real missed-trigger/bad-response evidence.\n- RED: test positive and near-miss prompts baseline without skill; GREEN: minimal procedure; REFACTOR against rationalizations.\n- Structure by type (technique/pattern/reference), clear boundaries, tested examples/flowcharts only if needed.\n- STOP before next skill: deployment/verification in actual host; read full manual for testing types/organization; respect host/user permissions for install location."
+    }
+  }
+}

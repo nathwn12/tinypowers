@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "name": "tiny-powers",
+  "displayName": "Tiny Powers",
+  "version": "1.2.0",
+  "description": "Route any task through Tiny Powers before acting, injecting the matched workflow mode, skill procedure, and autonomy directive.",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "tiny-powers",
+        "path": "skills/tiny-powers/SKILL.md",
+        "enabledDefault": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "tiny-powers-route",
+        "path": "commands/tiny-powers.md",
+        "enabledDefault": true
+      }
+    ],
+    "hooks": [
+      {
+        "id": "route",
+        "event": "UserPromptSubmit",
+        "command": ["node", "hooks/route.mjs"],
+        "timeoutMs": 5000,
+        "statusMessage": "Routing tiny-powers"
+      }
+    ],
+    "mcpServers": [],
+    "reminders": []
+  }
+}
