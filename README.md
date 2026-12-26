@@ -8,7 +8,7 @@ One binary, one skill. Any agent that can execute a tool can run it.
 
 | Host | Install | What you get |
 |---|---|---|
-| OpenCode V2 | `opencode plugin add "tiny-powers@git+https://github.com/nathwn12/tinypowers.git"` (or add that entry to `plugins` in `~/.config/opencode/opencode.jsonc`) | No npm needed: the `tiny-powers` skill plus a `UserPromptSubmit`-equivalent context hook via the root `package.json` git plugin entrypoint. Go builds the binary on first run if needed. |
+| OpenCode V2 | `opencode plugin add "tiny-powers@git+https://github.com/nathwn12/tinypowers.git"` (or add that entry to `plugins` in `~/.config/opencode/opencode.jsonc`) | No npm needed: the `tiny-powers` skill plus a session context hook (`ctx.session.hook('context', ...)`) via the root `package.json` git plugin entrypoint. Go builds the binary on first run if needed. |
 | Muse Code | `muse plugins marketplace add tinypowers https://github.com/nathwn12/tinypowers.git`, `muse plugins install tiny-powers@tinypowers`, `muse plugins approve tiny-powers` | Native package in `muse-plugin/`: `tiny-powers` skill, `/tiny-powers-route` command, and `UserPromptSubmit` hook. |
 | Generic agent | `go build -o tinypowers .` (Go 1.23+) and copy the `tiny-powers/` skill folder into your host's skills directory | Binary + `SKILL.md`. Put the binary on PATH or reference its absolute path in the skill; a pasted skill without the binary still works through its built-in fallback table. |
 
