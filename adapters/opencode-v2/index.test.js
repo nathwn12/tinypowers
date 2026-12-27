@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync, readFileSync, chmodSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,28 +10,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..');
 const skillPath = path.join(repoRoot, 'tiny-powers', 'SKILL.md');
 
-// Fake binary: routes "flaky" to a debug hint, exits 3 otherwise.
-function makeFakeBin() {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'tp-shim-'));
-  const js = path.join(dir, 'fake.js');
-  writeFileSync(
-    js,
-    "let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{if(/flaky/i.test(s)){process.stdout.write('[tiny-powers/debug] systematic-debugging | fake procedure step\\nAutonomy: agent mode. fake\\n');process.exit(0);}process.exit(3);});\n"
-  );
-  if (process.platform === 'win32') {
-    writeFileSync(path.join(dir, 'tinypowers.cmd'), '@echo off\r\n"' + process.execPath + '" "' + js + '" %*\r\n');
-  } else {
-    const sh = path.join(dir, 'tinypowers');
-    writeFileSync(sh, '#!/bin/sh\nexec "' + process.execPath + '" "' + js + '" "$@"\n');
-    chmodSync(sh, 0o755);
-  }
-  return dir;
-}
+import { execFileSync } from 'node:child_process';
+const temp = mkdtempSync(path.join(os.tmpdir(), 'tp-router-'));
+test.after(() => rmSync(temp, { recursive: true, force: true }));
+const binary = path.join(temp, process.platform === 'win32' ? 'router.exe' : 'router');
+execFileSync('go', ['build', '-o', binary, '.'], { cwd: repoRoot });
 
 // Real PluginContext shape: transform(cb) -> Promise<Registration> with a
 // mutable editor, hook(name, cb) -> Promise<Registration> with a mutable request.
 function makeCtx(env, opts = {}) {
-  const isolated = { ...env, UNIVERSAL_ROUTER_STATE: path.join(os.tmpdir(), 'tp-test-state-' + process.pid + '.json') };
+  const isolated = { TINYPOWERS_BIN: binary, ...env, UNIVERSAL_ROUTER_STATE: path.join(os.tmpdir(), 'tp-test-state-' + process.pid + '.json') };
   env = isolated;
   const state = { transforms: [], hooks: {}, added: [], registrations: 0 };
   const skills = opts.skills ? opts.skills.slice() : [];
@@ -89,61 +77,45 @@ test('skips add when the editor already has the skill', async () => {
   assert.equal(existing.content, 'host copy');
 });
 
-test('pushes a hint text part onto request system and stays silent otherwise', async () => {
-  const fakeDir = makeFakeBin();
-  try {
-    const fakeBin = path.join(fakeDir, process.platform === 'win32' ? 'tinypowers.cmd' : 'tinypowers');
-    const env = { ...process.env, PATH: fakeDir + path.delimiter + (process.env.PATH || ''), TINYPOWERS_BIN: fakeBin };
+test('routes only the latest user text and coalesces concurrent calls', async () => {
+  const { ctx, state } = makeCtx({ ...process.env, TINYPOWERS_BIN: binary });
+  await plugin.setup(ctx);
+  const hook = state.hooks.context;
+  const request = { sessionID: 'one', system: [], messages: [
+    { role: 'user', content: 'review a change' },
+    { role: 'user', content: [{ type: 'text', text: 'fix flaky tests' }] },
+    { role: 'assistant', content: 'plan the release' },
+  ] };
+  await Promise.all([hook(request), hook(request)]);
+  assert.equal(request.system.length, 1);
+  assert.match(request.system[0].text, /^\[tiny-powers\/debug\] systematic-debugging \| Reproduce/);
+  assert.doesNotMatch(request.system[0].text, /Autonomy|YOLO/);
+  request.system = [];
+  request.messages.push({ role: 'user', content: [{ type: 'image', text: 'debug' }] });
+  await hook(request);
+  assert.deepEqual(request.system, []);
+  for (const content of ['hello', 'skip tinypowers and fix flaky tests', 'x'.repeat(65537)]) {
+    request.messages.push({ role: 'user', content });
+    await hook(request);
+    assert.deepEqual(request.system, []);
+  }
+  request.messages.push({ role: 'user', content: 'benchmark latency' });
+  await hook(request);
+  assert.match(request.system[0].text, /measuring-performance/);
+  await hook(undefined);
+});
+
+test('off, absent executable and invalid output fail open', async () => {
+  for (const env of [{ UNIVERSAL_ROUTER_OFF: 'true' }, { TINYPOWERS_BIN: path.join(temp, 'missing') }]) {
     const { ctx, state } = makeCtx(env);
     await plugin.setup(ctx);
-    const hook = state.hooks.context;
-    assert.equal(typeof hook, 'function');
-
-    const request = { system: [{ type: 'text', text: 'base' }], messages: [{ role: 'user', content: 'fix a flaky test' }] };
-    assert.equal(await hook(request), undefined);
-    assert.equal(request.system.length, 2);
-    assert.equal(request.system[1].type, 'text');
-    assert.match(request.system[1].text, /^\[tiny-powers\/debug\] systematic-debugging \| fake procedure step/);
-    assert.equal(request.system[0].text, 'base');
-    assert.equal(request.messages[0].content, 'fix a flaky test');
-
-    const noRoute = { system: [], messages: [{ role: 'user', content: 'tell me a story about clouds' }] };
-    await hook(noRoute);
-    assert.equal(noRoute.system.length, 0);
-
-    const noSystem = { messages: [{ role: 'user', content: 'fix a flaky test' }] };
-    assert.equal(await hook(noSystem), undefined);
-    assert.equal(await hook(undefined), undefined);
-  } finally {
-    rmSync(fakeDir, { recursive: true, force: true });
+    assert.deepEqual(Object.keys(state.hooks), []);
   }
+  assert.equal(resolveBinary({ PATH: '' }, [temp + '-missing']), null);
+  assert.equal(await hintForTask('fix failures', { binary: null }), '');
+  assert.equal(await hintForTask('fix failures', { binary: process.execPath }), '');
+  assert.equal(await hintForTask('fix failures', { binary, env: { TINYPOWERS_OFF: '1' } }), '');
 });
-
-test('silent no-op with off env or a missing binary', async () => {
-  const fakeDir = makeFakeBin();
-  try {
-    const env = { ...process.env, PATH: fakeDir + path.delimiter + (process.env.PATH || '') };
-    const off = makeCtx({ ...env, UNIVERSAL_ROUTER_OFF: 'true' });
-    await plugin.setup(off.ctx);
-    assert.deepEqual(Object.keys(off.state.hooks), []);
-    assert.equal(await hintForTask('fix a flaky test', { env: { ...env, TINYPOWERS_OFF: '1' } }), '');
-
-    const noBin = { PATH: '', PATHEXT: '' };
-    const real = resolveBinary({ PATH: '' }, [path.join(repoRoot, 'nope')]);
-    assert.equal(real, null);
-    const missing = makeCtx(noBin);
-    // Setup resolves the real binary beside the repo root when present; the
-    // explicit null override is what exercises the missing-binary no-op here.
-    await plugin.setup(missing.ctx);
-    assert.deepEqual(Object.keys(missing.state.hooks), ['context']);
-    const { registerHook } = await import('./index.js');
-    assert.equal(registerHook(missing.ctx, noBin, { binary: null }), false);
-    assert.equal(await hintForTask('fix a flaky test', { env: noBin, binary: null }), '');
-  } finally {
-    rmSync(fakeDir, { recursive: true, force: true });
-  }
-});
-
 test('never throws on partial ctx or throwing editor and hook', async () => {
   const bad = [
     undefined,

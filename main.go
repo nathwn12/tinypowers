@@ -168,6 +168,7 @@ func writeJSON(w io.Writer, v any) int {
 }
 
 type whyPayload struct {
+	Skill     string  `json:"skill,omitempty"`
 	RouteMode *string `json:"route_mode"`
 	Rule      string  `json:"rule"`
 	Matched   string  `json:"matched"`
@@ -186,6 +187,7 @@ func handleWhy(task string, stdout, stderr io.Writer) int {
 	p := whyPayload{Rule: ev.Rule, Matched: ev.Matched, Autonomy: loadAutonomy()}
 	if m != "" {
 		p.RouteMode = &m
+		p.Skill = ruleByMode[m].skill
 	}
 	return writeJSON(stdout, p)
 }

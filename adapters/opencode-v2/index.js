@@ -2,9 +2,11 @@
 // One binary plus one skill: this file registers the tiny-powers skill
 // through ctx.skill.transform and, when the tinypowers binary is present,
 // pushes a routed hint onto the request system parts via ctx.session.hook.
-// It never throws into the host and never mutates host-owned inputs.
+// Only the request system array is extended.
 
-import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,14 +35,14 @@ function isFile(p) {
 }
 
 // Build the binary from source once when a git install has no prebuilt exe.
-export function buildBinary(env = process.env, roots = [REPO_ROOT]) {
+export async function buildBinary(env = process.env, roots = [REPO_ROOT]) {
   for (const root of roots) {
     if (!isFile(path.join(root, 'go.mod'))) continue;
     const target = path.join(root, BIN_NAME + (process.platform === 'win32' ? '.exe' : ''));
-    const r = spawnSync('go', ['build', '-o', target, '.'], {
-      cwd: root, encoding: 'utf8', timeout: 120000, windowsHide: true, env,
-    });
-    if (!r.error && r.status === 0 && isFile(target)) return target;
+    try {
+      await run('go', ['build', '-o', target, '.'], '', env, 120000, root);
+      if (isFile(target)) return target;
+    } catch {}
   }
   return null;
 }
@@ -50,7 +52,7 @@ export function resolveBinary(env = process.env, roots = [REPO_ROOT]) {
     const explicit = env?.TINYPOWERS_BIN || env?.TINYPOWERS_PATH;
     if (explicit) return isFile(explicit) ? explicit : null;
     for (const root of roots) {
-      for (const ext of ['', '.exe']) {
+      for (const ext of (process.platform === 'win32' ? ['.exe'] : [''])) {
         const c = path.join(root, BIN_NAME + ext);
         if (isFile(c)) return c;
       }
@@ -60,7 +62,7 @@ export function resolveBinary(env = process.env, roots = [REPO_ROOT]) {
       .split(path.delimiter)
       .map((d) => d.trim().replace(/^"|"$/g, ''))
       .filter(Boolean);
-    const exts = process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : ['', '.exe'];
+    const exts = process.platform === 'win32' ? ['.exe'] : ['', '.exe'];
     for (const d of dirs) {
       for (const ext of exts) {
         const c = path.join(d, BIN_NAME + ext);
@@ -88,121 +90,89 @@ export function loadSkill() {
   }
 }
 
-// Run the binary with the task on stdin. '' means no hint: any non-route
-// outcome, OFF env, or a missing binary.
-export function hintForTask(task, opts = {}) {
+function run(file, args, input, env, timeout, cwd) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(file, args, {
+      cwd, env, timeout, windowsHide: true, maxBuffer: 32768, killSignal: 'SIGKILL',
+    }, (error, stdout) => error ? reject(error) : resolve(stdout));
+    child.stdin?.on('error', reject);
+    child.stdin?.end(input);
+  });
+}
+
+// --why selects a skill without changing the user's autonomy settings.
+export async function hintForTask(task, opts = {}) {
   try {
-    const env = opts.env || process.env;
-    if (isOff(env)) return '';
-    const text = typeof task === 'string' ? task : '';
-    if (!text.trim()) return '';
+    const env = opts.env ?? process.env;
+    if (isOff(env) || typeof task !== 'string' || !task.trim() || task.length > 65536) return '';
     const binary = 'binary' in opts ? opts.binary : resolveBinary(env);
     if (!binary) return '';
-    const win = process.platform === 'win32';
-    const r = spawnSync(win ? '"' + binary + '"' : binary, [], {
-      input: text,
-      encoding: 'utf8',
-      timeout: opts.timeout ?? 4000,
-      windowsHide: true,
-      shell: win,
-      env,
-      maxBuffer: 1 << 20,
-    });
-    if (r.error || r.status !== 0) return '';
-    return String(r.stdout || '').trim();
-  } catch {
-    return '';
-  }
+    const stdout = await run(binary, ['--why'], task, env, opts.timeout ?? 750);
+    const { route_mode: mode, skill } = JSON.parse(stdout);
+    if (!/^[a-z]+$/.test(mode ?? '') || !/^[a-z][a-z-]+$/.test(skill ?? '')) return '';
+    const manual = await readFile(path.join(REPO_ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
+    const step = /^## Tinypowers\s+([^\r\n]+)/m.exec(manual)?.[1];
+    return step ? `[tiny-powers/${mode}] ${skill} | ${step.slice(0, 600)}` : `[tiny-powers/${mode}] ${skill}`;
+  } catch { return ''; }
 }
 
-function taskFrom(payload) {
-  try {
-    if (typeof payload === 'string') return payload;
-    if (!payload || typeof payload !== 'object') return '';
-    for (const k of ['task', 'prompt', 'text', 'message', 'input', 'content', 'userMessage']) {
-      const v = payload[k];
-      if (typeof v === 'string' && v.trim()) return v;
-      if (v && typeof v === 'object' && typeof v.content === 'string' && v.content.trim()) return v.content;
-    }
-    const msgs = payload.messages;
-    if (Array.isArray(msgs)) {
-      for (let i = msgs.length - 1; i >= 0; i--) {
-        const m = msgs[i];
-        if (!m || typeof m !== 'object') continue;
-        const role = m.role || m.type;
-        if (role && role !== 'user') continue;
-        let c = '';
-        if (typeof m.content === 'string') c = m.content;
-        else if (typeof m.text === 'string') c = m.text;
-        else if (Array.isArray(m.content)) {
-          c = m.content.map((p) => (typeof p === 'string' ? p : p && typeof p.text === 'string' ? p.text : '')).join('\n');
-        }
-        if (c.trim()) return c;
-      }
-    }
-  } catch {}
-  return '';
+function taskFrom({ messages }) {
+  const content = messages?.findLast(m => m?.role === 'user')?.content;
+  if (typeof content === 'string') return content.trim();
+  if (!Array.isArray(content)) return '';
+  return content.filter(p => p?.type === 'text' && typeof p.text === 'string')
+    .map(p => p.text).join('\n').trim();
 }
 
-function reject(promise) {
+export async function registerSkill(ctx) {
   try {
-    if (promise && typeof promise.then === 'function') promise.then(undefined, () => {});
-  } catch {}
-}
-
-// ctx.skill.transform(cb) hands an editor that the callback mutates in place.
-export function registerSkill(ctx) {
-  try {
-    const transform = ctx?.skill?.transform;
-    if (typeof transform !== 'function') return false;
     const skill = loadSkill();
     if (!skill) return false;
-    reject(
-      transform((editor) => {
-        try {
-          if (!editor || typeof editor.get !== 'function' || typeof editor.add !== 'function') return;
-          if (editor.get(SKILL_ID)) return;
-          const listed = typeof editor.list === 'function' ? editor.list() : [];
-          if (Array.isArray(listed) && listed.some((s) => s && (s.id === SKILL_ID || s.name === SKILL_ID))) return;
-          editor.add({ ...skill });
-        } catch {}
-      })
-    );
+    skill.description = 'Explain TinyPowers routing, skill procedures, installation or autonomy settings.';
+    await ctx.skill.transform(editor => {
+      try {
+        if (editor.get(SKILL_ID) || editor.list?.().some(s => s.name === SKILL_ID)) return;
+        editor.add({ ...skill });
+      } catch {}
+    });
     return true;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
-// ctx.session.hook(name, cb) hands a mutable request; push a text part on system.
-export function registerHook(ctx, env, opts = {}) {
+export async function registerHook(ctx, env, opts = {}) {
   try {
-    if (isOff(env)) return false;
-    const hook = ctx?.session?.hook;
-    if (typeof hook !== 'function') return false;
-    const binary = 'binary' in opts ? opts.binary : resolveBinary(env);
-    if (!binary) return false;
-    reject(
-      hook('context', async (input) => {
-        try {
-          if (!input || !Array.isArray(input.system)) return;
-          const hint = hintForTask(taskFrom(input), { env, binary });
-          if (!hint) return;
-          input.system.push({ type: 'text', text: hint });
-        } catch {}
-      })
-    );
+    if (isOff(env) || typeof ctx?.session?.hook !== 'function') return false;
+    let binary = 'binary' in opts ? opts.binary : resolveBinary(env);
+    if (!binary) {
+      if ('binary' in opts || env.TINYPOWERS_BIN || env.TINYPOWERS_PATH) return false;
+      buildBinary(env).then(result => { binary = result; }).catch(() => {});
+    }
+    const recent = new Map();
+    await ctx.session.hook('context', async input => {
+      try {
+        if (!binary || isOff(env) || !Array.isArray(input?.system)) return;
+        const task = taskFrom(input);
+        if (!task || task.length > 65536) return;
+        const key = input.sessionID ?? '';
+        const hash = createHash('sha256').update(task).digest('hex');
+        let entry = recent.get(key);
+        if (entry?.hash !== hash || entry.until < Date.now()) {
+          entry = { hash, until: Date.now() + 60000, result: hintForTask(task, { env, binary }) };
+          recent.set(key, entry);
+          if (recent.size > 64) recent.delete(recent.keys().next().value);
+        }
+        const text = await entry.result;
+        if (!text) entry.until = Math.min(entry.until, Date.now() + 3000);
+        if (text && !input.system.some(p => p?.text === text)) input.system.push({ type: 'text', text });
+      } catch {}
+    });
     return true;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
 async function setup(ctx) {
-  const env = ctx && typeof ctx === 'object' && ctx.env && typeof ctx.env === 'object' ? ctx.env : process.env;
-  registerSkill(ctx);
-  if (!isOff(env) && !resolveBinary(env)) buildBinary(env);
-  registerHook(ctx, env);
+  const env = ctx?.env ?? process.env;
+  await Promise.all([registerSkill(ctx), registerHook(ctx, env)]);
 }
 
 export default { id: 'tiny-powers', setup };

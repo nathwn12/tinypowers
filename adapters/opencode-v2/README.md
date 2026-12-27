@@ -2,12 +2,13 @@
 
 Install: `opencode plugin add "tiny-powers@git+https://github.com/nathwn12/tinypowers.git"` (or add that entry to `plugins` in `~/.config/opencode/opencode.jsonc`).
 
-The root `package.json` exports `adapters/opencode-v2/index.js` as the git plugin entrypoint, so no npm install is needed. The shim's default export is `{ id: 'tiny-powers', setup(ctx) }`, with `setup` async. Each registration is attached with its rejection swallowed inside a try/catch, so a broken host never sees a throw; setup returns without waiting for the Registration promises to settle:
+The root `package.json` exports `adapters/opencode-v2/index.js` as the git plugin entrypoint, so no npm install is needed.
 
-- `ctx.skill.transform(cb)` hands the callback an editor. The callback calls `editor.get('tiny-powers')`, checks `editor.list()`, and only then `editor.add(skill)` with `{ id, name, description, path, content }` read from `../../tiny-powers/SKILL.md`. Nothing host-owned is replaced or mutated.
-- `ctx.session.hook('context', cb)` hands the callback a mutable request. When the binary resolves beside the repo root or on PATH, the shim reads the latest user task, pipes it to `tinypowers` on stdin, and pushes `{ type: 'text', text: hint }` onto `request.system` (guarded by `Array.isArray`). If no binary is present, `setup` builds it from Go source on first run when Go is available. Point `TINYPOWERS_BIN` or `TINYPOWERS_PATH` at a specific executable if needed.
+The context hook sends the latest user text to `tinypowers --why` over stdin. It inserts only the selected skill's short procedure. Automatic routing never switches autonomy. The manual `tiny-powers` skill remains available. Rebuild older binaries with `go build -o tinypowers .` (Windows: `tinypowers.exe`) for the skill field.
 
-Missing binary (and no Go toolchain), exit 3, `TINYPOWERS_OFF`/`UNIVERSAL_ROUTER_OFF`, or missing APIs make it a silent no-op.
+Set `TINYPOWERS_BIN` or `TINYPOWERS_PATH` to a native executable. Otherwise the plugin checks the checkout and PATH, then starts a Go build in the background. Requests during that build pass through. Missing tools, invalid output, inputs over 65,536 characters and timeouts (750 ms) leave requests unchanged. Set `TINYPOWERS_OFF=1` or say “skip tinypowers” to skip automatic routing.
+
+The cache keeps a digest and hint for each of up to 64 sessions for one minute. No task text is saved to disk.
 
 ## Smoke test
 
