@@ -85,6 +85,14 @@ muse plugins install tiny-powers@tinypowers
 muse plugins approve tiny-powers
 ~~~
 
+Already installed? Refresh the marketplace snapshot from GitHub, update the plugin, and re-validate (all local, no npm):
+
+~~~sh
+muse plugins marketplace update <marketplace-name>
+muse plugins update tiny-powers
+muse plugins validate muse-plugin --json
+~~~
+
 The plugin contributes a `tiny-powers` skill, a `/tiny-powers-route` command, and a `UserPromptSubmit` hook that injects the matched mode, skill procedure, and autonomy directive without blocking prompts. Full details: [adapters/muse.md](adapters/muse.md).
 
 ## OpenCode V2
