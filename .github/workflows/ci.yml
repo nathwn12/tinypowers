@@ -23,8 +23,8 @@ jobs:
       - name: go test
         run: go test -count=1 ./...
       - name: node test
-        run: node --test adapters/opencode-v2/
+        run: node --test adapters/opencode-v2/index.test.js
       - name: muse hook test
-        run: node --test muse-plugin/hooks/
+        run: node --test muse-plugin/hooks/route.test.js
       - name: generated artifacts fresh
         run: node tools/generate-rules.mjs --check
