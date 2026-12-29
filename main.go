@@ -5,11 +5,16 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"sort"
 	"strings"
 )
 
 const version = "1.0.0"
+
+// protocolSchemaVersion is the shared routing protocol version (see
+// protocol/PROTOCOL.md). Bump only with both implementing repos green.
+const protocolSchemaVersion = 1
 
 const usageText = `tinypowers - provider-agnostic task router
 
@@ -18,6 +23,7 @@ Usage:
   tinypowers --json <task>        print routing decision as JSON
   tinypowers --why <task>         print route evidence as JSON
   tinypowers --list               list the 17 skill names
+  tinypowers --list --json        print the routing registry export as JSON
   tinypowers --checklist <skill>  print quick checklist for a skill
   tinypowers --skill <skill>      print full manual for a skill
   tinypowers --mode               show current autonomy mode
@@ -51,6 +57,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	switch args[0] {
 	case "--list":
+		if len(args) == 2 && args[1] == "--json" {
+			return handleListJSON(stdout, stderr)
+		}
 		if len(args) != 1 {
 			return usageErr(stderr)
 		}
@@ -168,11 +177,14 @@ func writeJSON(w io.Writer, v any) int {
 }
 
 type whyPayload struct {
-	Skill     string  `json:"skill,omitempty"`
-	RouteMode *string `json:"route_mode"`
-	Rule      string  `json:"rule"`
-	Matched   string  `json:"matched"`
-	Autonomy  string  `json:"autonomy"`
+	SchemaVersion int      `json:"schema_version"`
+	Skill         string   `json:"skill,omitempty"`
+	RouteMode     *string  `json:"route_mode"`
+	Rule          string   `json:"rule"`
+	Matched       string   `json:"matched"`
+	Negated       []string `json:"negated"`
+	Suppressed    []string `json:"suppressed"`
+	Autonomy      string   `json:"autonomy"`
 }
 
 func handleWhy(task string, stdout, stderr io.Writer) int {
@@ -184,7 +196,13 @@ func handleWhy(task string, stdout, stderr io.Writer) int {
 	}
 	var ev evidence
 	m := selectMode(task, false, &ev)
-	p := whyPayload{Rule: ev.Rule, Matched: ev.Matched, Autonomy: loadAutonomy()}
+	if ev.Negated == nil {
+		ev.Negated = []string{}
+	}
+	if ev.Suppressed == nil {
+		ev.Suppressed = []string{}
+	}
+	p := whyPayload{SchemaVersion: protocolSchemaVersion, Rule: ev.Rule, Matched: ev.Matched, Negated: ev.Negated, Suppressed: ev.Suppressed, Autonomy: loadAutonomy()}
 	if m != "" {
 		p.RouteMode = &m
 		p.Skill = ruleByMode[m].skill
@@ -193,21 +211,25 @@ func handleWhy(task string, stdout, stderr io.Writer) int {
 }
 
 type switchPayload struct {
-	Switched  string `json:"switched"`
-	Autonomy  string `json:"autonomy"`
-	Directive string `json:"directive"`
+	SchemaVersion int    `json:"schema_version"`
+	Switched      string `json:"switched"`
+	Autonomy      string `json:"autonomy"`
+	Directive     string `json:"directive"`
 }
 
 type routePayload struct {
-	RouteMode string   `json:"route_mode"`
-	Skill     string   `json:"skill"`
-	Level     string   `json:"level"`
-	Procedure string   `json:"procedure"`
-	Base      string   `json:"base"`
-	Autonomy  string   `json:"autonomy"`
-	Directive string   `json:"directive"`
-	Switched  string   `json:"switched,omitempty"`
-	Evidence  evidence `json:"evidence"`
+	SchemaVersion int      `json:"schema_version"`
+	RouteMode     string   `json:"route_mode"`
+	Skill         string   `json:"skill"`
+	Level         string   `json:"level"`
+	ProcedureTier string   `json:"procedure_tier"`
+	Procedure     string   `json:"procedure"`
+	Hint          string   `json:"hint"`
+	Base          string   `json:"base"`
+	Autonomy      string   `json:"autonomy"`
+	Directive     string   `json:"directive"`
+	Switched      string   `json:"switched,omitempty"`
+	Evidence      evidence `json:"evidence"`
 }
 
 func handleMode(args []string, stdout, stderr io.Writer) int {
@@ -234,7 +256,7 @@ func handleMode(args []string, stdout, stderr io.Writer) int {
 
 func printSwitch(asJSON bool, canon string, stdout io.Writer) int {
 	if asJSON {
-		return writeJSON(stdout, switchPayload{Switched: canon, Autonomy: canon, Directive: directiveFor(canon)})
+		return writeJSON(stdout, switchPayload{SchemaVersion: protocolSchemaVersion, Switched: canon, Autonomy: canon, Directive: directiveFor(canon)})
 	}
 	fmt.Fprintf(stdout, "Autonomy: %s mode. %s\n", canon, directiveFor(canon))
 	return 0
@@ -290,12 +312,98 @@ func handleTask(task string, asJSON bool, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "tinypowers: %v\n", perr)
 			return 2
 		}
+		if ev.Negated == nil {
+			ev.Negated = []string{}
+		}
+		if ev.Suppressed == nil {
+			ev.Suppressed = []string{}
+		}
 		return writeJSON(stdout, routePayload{
-			RouteMode: mode, Skill: r.skill, Level: level, Procedure: proc,
+			SchemaVersion: protocolSchemaVersion,
+			RouteMode:     mode, Skill: r.skill, Level: level, ProcedureTier: level, Procedure: proc,
+			Hint: hint,
 			Base: baseDirective, Autonomy: autonomy, Directive: directiveFor(autonomy),
 			Switched: switched, Evidence: ev,
 		})
 	}
 	fmt.Fprintf(stdout, "%s\nAutonomy: %s mode. %s\n", hint, autonomy, directiveFor(autonomy))
 	return 0
+}
+
+// Registry export (--list --json): the single source tools/generate-rules.mjs
+// turns into registry.json and muse-plugin/hooks/rules.json. Pattern sources
+// are the compiled Go regexps without the leading (?i) flag (JS adds flags).
+type exportRule struct {
+	Mode    string `json:"mode"`
+	Pattern string `json:"pattern"`
+	Skill   string `json:"skill"`
+}
+
+type exportIntent struct {
+	Key     string `json:"key"`
+	Pattern string `json:"pattern"`
+}
+
+type exportProcedures struct {
+	Short     string `json:"short"`
+	Checklist string `json:"checklist"`
+}
+
+type registryExport struct {
+	SchemaVersion   int                         `json:"schema_version"`
+	BaseDirective   string                      `json:"baseDirective"`
+	Directives      map[string]string           `json:"directives"`
+	DefaultAutonomy string                      `json:"defaultAutonomy"`
+	OffPattern      string                      `json:"offPattern"`
+	NegatedPattern  string                      `json:"negatedPattern"`
+	ActionPattern   string                      `json:"actionPattern"`
+	Rules           []exportRule                `json:"rules"`
+	Intents         []exportIntent              `json:"intents"`
+	Procedures      map[string]exportProcedures `json:"procedures"`
+}
+
+func stripREFlag(re *regexp.Regexp) string {
+	return strings.TrimPrefix(re.String(), "(?i)")
+}
+
+func handleListJSON(stdout, stderr io.Writer) int {
+	exp := registryExport{
+		SchemaVersion:   protocolSchemaVersion,
+		BaseDirective:   baseDirective,
+		DefaultAutonomy: defaultAutonomy,
+		OffPattern:      offPatternSrc,
+		NegatedPattern:  negatedPattern,
+		ActionPattern:   actionPatternSrc,
+		Directives: map[string]string{
+			"human": directiveHuman,
+			"agent": directiveAgent,
+			"ultra": directiveUltra,
+		},
+		Procedures: map[string]exportProcedures{},
+	}
+	for _, r := range rules {
+		exp.Rules = append(exp.Rules, exportRule{Mode: r.mode, Pattern: r.pattern, Skill: r.skill})
+	}
+	for _, it := range intents {
+		exp.Intents = append(exp.Intents, exportIntent{Key: it.key, Pattern: stripREFlag(it.re)})
+	}
+	names := make([]string, 0, len(byName))
+	for name := range byName {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		short, err := procedure(name, "short")
+		if err != nil {
+			fmt.Fprintf(stderr, "tinypowers: %v\n", err)
+			return 2
+		}
+		card, err := procedure(name, "checklist")
+		if err != nil {
+			fmt.Fprintf(stderr, "tinypowers: %v\n", err)
+			return 2
+		}
+		exp.Procedures[name] = exportProcedures{Short: short, Checklist: card}
+	}
+	return writeJSON(stdout, exp)
 }

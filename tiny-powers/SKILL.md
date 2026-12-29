@@ -23,7 +23,7 @@ Stdin form (when the task is long or quoted):
 
 Exit codes: 0 means routed (or a mode switch, below). 3 means no route: proceed normally without a workflow. 2 means usage or error: read stderr and fix the call.
 
-- JSON fields: `route_mode` (debug, build, plan, review, verify, and others), `skill`, `level` (short, checklist, full), `procedure` (the steps to follow), `base` (standing laws), `autonomy` and `directive` (current mode, below), and `evidence` (the rule that matched).
+- JSON fields (shared protocol v1, see `protocol/PROTOCOL.md`): `schema_version`, `route_mode` (debug, build, plan, review, verify, and others), `skill`, `procedure_tier` (`level`, kept as an alias) (short, checklist, full), `procedure` (the steps to follow), `hint` (the ready text line), `base` (standing laws), `autonomy` and `directive` (current mode, below), and `evidence` (`rule`, `matched`, `negated`, `suppressed`).
 - Text form prints `[tiny-powers/<route_mode>] <skill> | <procedure> <base>` plus an `Autonomy:` line. Follow the procedure it carries.
 
 To inspect without acting: `--why "<task>"` prints `route_mode` (null if none), `rule`, `matched`, and `autonomy` as JSON and exits 0 (usage errors exit 2). `--list` prints the 17 skill names. A task starting with `-` can be passed after `--`.

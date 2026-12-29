@@ -1,2 +1,8 @@
+*.go text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
 muse-plugin/** text eol=lf
 marketplace.json text eol=lf
+registry.json text eol=lf
+protocol/** text eol=lf
+tools/** text eol=lf
