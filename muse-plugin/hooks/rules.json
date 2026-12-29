@@ -1,4 +1,9 @@
 {
+  "_generated": {
+    "source": "tinypowers --list --json (router.go rules + embedded skills)",
+    "source_sha256": "f7342abe2bd9d101fe8508f493cd8ec57a55951ac06faabab56667de85431a4b",
+    "generator": "tools/generate-rules.mjs"
+  },
   "baseDirective": "Honor scope, permissions, tools and format. Verify. Use the checklist for gates, full skill for complex work.",
   "directives": {
     "human": "Gated: ask the user before ambiguous or consequential choices; checkpoint before acting; do not proceed on assumptions.",

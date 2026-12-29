@@ -2,7 +2,7 @@
 
 Install: `muse plugins marketplace add tinypowers https://github.com/nathwn12/tinypowers.git` && `muse plugins install tiny-powers@tinypowers` && `muse plugins approve tiny-powers`.
 
-Tiny Powers ships an official native Muse Code plugin at `muse-plugin/`. The manifest lives at `muse-plugin/.muse-plugin/plugin.json` and declares one skill (`tiny-powers`), one command (`tiny-powers-route`, backed by `commands/tiny-powers.md`), and one `UserPromptSubmit` hook (`route`). The hook is deterministic local Node ESM with no hardcoded paths and no shell: it mirrors `router.go` and `modes.go`, injects `[tiny-powers/<mode>] <skill> | <procedure> ...` plus the active `Autonomy:` line via camelCase `additionalContext`, and fails open to an empty context on any error. It never blocks a prompt.
+Tiny Powers ships an official native Muse Code plugin at `muse-plugin/`. The manifest lives at `muse-plugin/.muse-plugin/plugin.json` and declares one skill (`tiny-powers`), one command (`tiny-powers-route`, backed by `commands/tiny-powers.md`), and one `UserPromptSubmit` hook (`route`). The hook is a thin local Node ESM adapter with no hardcoded paths and no shell: it first asks the `tinypowers` binary for one protocol v1 decision (`--json`, see `protocol/PROTOCOL.md`), validates it, and injects `[tiny-powers/<mode>] <skill> | <procedure> ...` plus the active `Autonomy:` line via camelCase `additionalContext`. Only when the binary is absent or its output is invalid does it fall back to the generated static table (`hooks/rules.json`, produced by `tools/generate-rules.mjs` from the Go core) — a frozen port that is never expanded. It fails open to an empty context on any error and never blocks a prompt.
 
 ## Install from the git marketplace
 
@@ -18,7 +18,7 @@ You can pin a branch, tag, or commit with `#ref` on the git source, and use the 
 
 ## What the plugin does
 
-- `UserPromptSubmit` hook: reads the prompt from stdin, applies the same ordered intents, negation filter, mode switch, autonomy state, and skill procedures as `tinypowers`, and prints exactly one JSON object with `hookSpecificOutput.additionalContext`.
+- `UserPromptSubmit` hook: reads the prompt from stdin, gets the routing decision from the `tinypowers` binary (protocol v1 `--json`), and prints exactly one JSON object with `hookSpecificOutput.additionalContext`. The generated `rules.json` fallback answers only when the binary is absent or invalid.
 - Skill `/tiny-powers`: the routing contract, autonomy modes, binary usage, and checklist.
 - Command `/tiny-powers-route` (or `/tiny-powers:tiny-powers-route`): routes `$ARGUMENTS` through the injected hint or the `tinypowers` binary.
 - Autonomy state stays HOME-relative (`~/.config/universal-router/state.json`, override `UNIVERSAL_ROUTER_STATE`). No absolute paths anywhere in the package; no symlinks; no network calls.

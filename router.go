@@ -64,9 +64,11 @@ type intent struct {
 }
 
 var (
-	intents  []intent
-	actionRe *regexp.Regexp
-	offRe    *regexp.Regexp
+	intents          []intent
+	actionRe         *regexp.Regexp
+	offRe            *regexp.Regexp
+	offPatternSrc    string
+	actionPatternSrc string
 )
 
 func init() {
@@ -90,6 +92,7 @@ func compileIntents() {
 		intents = append(intents, intent{key, regexp.MustCompile(`(?i)` + pattern)})
 	}
 	offPattern := word(`(?:skip|disable|no|without) (?:tinypowers|universal-router)`)
+	offPatternSrc = offPattern
 	offRe = regexp.MustCompile(`(?i)` + offPattern)
 	add("off", offPattern)
 	add("review", `^\s*(?:please )?(?:review|audit|inspect) [^\n]{1,180}[.:!?]\s*\n`)
@@ -120,12 +123,15 @@ func compileIntents() {
 	}
 	add("verify", word(ruleByMode["verify"].pattern))
 	add("build", word(ruleByMode["build"].pattern))
-	actionRe = regexp.MustCompile(`(?i)` + word(`(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review)`))
+	actionPatternSrc = word(`(?:and|then|please) (?:then )?(?:fix|implement|add|build|change|update|write|verify|debug|use|review)`)
+	actionRe = regexp.MustCompile(`(?i)` + actionPatternSrc)
 }
 
 type evidence struct {
-	Rule    string `json:"rule"`
-	Matched string `json:"matched"`
+	Rule       string   `json:"rule"`
+	Matched    string   `json:"matched"`
+	Negated    []string `json:"negated"`
+	Suppressed []string `json:"suppressed"`
 }
 
 func offEnv() bool {
@@ -152,6 +158,10 @@ func runeLen(s string) int { return utf8.RuneCountInString(s) }
 
 // selectMode mirrors select() in tinypowers.py. It returns "" for no route.
 func selectMode(task string, work bool, ev *evidence) string {
+	if ev != nil {
+		ev.Negated = []string{}
+		ev.Suppressed = []string{}
+	}
 	record := func(rule, hit string) {
 		if ev != nil {
 			ev.Rule = rule
@@ -184,7 +194,13 @@ func selectMode(task string, work bool, ev *evidence) string {
 			task = task[idx+1:]
 		}
 	}
-	q := filterRe.ReplaceAllString(strings.ToLower(truncateRunes(task, 8192)), " ")
+	lowered := strings.ToLower(truncateRunes(task, 8192))
+	q := filterRe.ReplaceAllString(lowered, " ")
+	if ev != nil {
+		for _, hit := range filterRe.FindAllString(lowered, 4) {
+			ev.Negated = append(ev.Negated, truncateRunes(hit, 100))
+		}
+	}
 	for _, it := range intents {
 		loc := it.re.FindStringIndex(q)
 		if loc == nil {
@@ -192,6 +208,9 @@ func selectMode(task string, work bool, ev *evidence) string {
 		}
 		match := q[loc[0]:loc[1]]
 		if (it.key == "orchestrate" || it.key == "workers") && (worker || filterRe.MatchString(task)) {
+			if ev != nil {
+				ev.Suppressed = append(ev.Suppressed, it.key)
+			}
 			continue
 		}
 		record(it.key, match)

@@ -1,0 +1,330 @@
+{
+  "_generated": {
+    "source": "tinypowers --list --json (router.go rules + embedded skills)",
+    "source_sha256": "f7342abe2bd9d101fe8508f493cd8ec57a55951ac06faabab56667de85431a4b",
+    "generator": "tools/generate-rules.mjs"
+  },
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "diagnose",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "diagnose",
+          "pattern": "\\b(?:diagnose (?:tinypowers|superpowers)|missed skill|skill routing|session went wrong)\\b"
+        }
+      ],
+      "skill": "diagnosing-superpowers",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "design",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "design",
+          "pattern": "\\b(?:brainstorm\\w*|design|explore options|ideate)\\b"
+        }
+      ],
+      "skill": "brainstorming",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "workers",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "workers",
+          "pattern": "\\b(?:subagent.driven|implement with agents|agent.driven development)\\b"
+        }
+      ],
+      "skill": "subagent-driven-development",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "feedback",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "feedback",
+          "pattern": "\\b(?:review feedback|review comments?|address (?:the )?review|respond to review)\\b"
+        }
+      ],
+      "skill": "receiving-code-review",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "finish",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "finish",
+          "pattern": "\\b(?:finish (?:the )?branch|merge (?:the )?branch|open (?:a )?pr|pull request creation|prepare (?:a )?release)\\b"
+        }
+      ],
+      "skill": "finishing-a-development-branch",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "loop",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "loop",
+          "pattern": "\\b(?:retry loop|repair loop|iterate until|repeat until|keep trying|same failure|failed twice|stuck in a loop|repeated failures?)\\b"
+        }
+      ],
+      "skill": "bounded-repair",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "orchestrate",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "orchestrate",
+          "pattern": "\\b(?:(?:unrelated|independent|separate) (?:issues|investigations|failures|tasks|problems|bugs|workstreams)|(?:split|distribute).{0,80}(?:workers|agents))\\b"
+        },
+        {
+          "id": "orchestrate",
+          "pattern": "\\b(?:orchestrat\\w*|delegat(?:e|ion|ing)|coordinate workers?|multi[- ]agent|parallelize|fan.out|parallel agents?|dispatch agents?)\\b"
+        }
+      ],
+      "skill": "dispatching-parallel-agents",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "isolate",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "isolate",
+          "pattern": "\\b(?:worktrees?)\\b"
+        }
+      ],
+      "skill": "using-git-worktrees",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "execute",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "execute",
+          "pattern": "\\b(?:(?:execute|implement|follow|carry out|run|apply) (?:the |this |our )?(?:existing |approved |saved )?plan|plan (?:document|file).{0,160}(?:execute\\w*|implement\\w*))\\b"
+        },
+        {
+          "id": "execute",
+          "pattern": "\\b(?:execute (?:the |this )?plan|implement (?:the |this )?plan|carry out (?:the )?plan)\\b"
+        }
+      ],
+      "skill": "executing-plans",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "skill",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "skill",
+          "pattern": "\\b(?:(?:write|add|create|edit|test|improve) (?:a |the )?skill|skill routing|diagnose tinypowers)\\b"
+        }
+      ],
+      "skill": "writing-skills",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "review",
+          "pattern": "^\\s*(?:please )?(?:review|audit|inspect) [^\\n]{1,180}[.:!?]\\s*\\n"
+        },
+        {
+          "id": "review",
+          "pattern": "^\\s*(?:please )?(?:recon|investigate|look into|check (?:the )?(?:source|codebase))\\b"
+        },
+        {
+          "id": "review",
+          "pattern": "\\b(?:review|audit|critique|inspect|read-only)\\b"
+        }
+      ],
+      "skill": "requesting-code-review",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "debug",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "debug",
+          "pattern": "^\\s*(?:please )?(?:fix|debug|reproduce|troubleshoot) [^\\n]{1,180}[.:!?]\\s*\\n"
+        },
+        {
+          "id": "debug",
+          "pattern": "\\b(?:fix|debug|bug|fails?|failed|failing|broken|crash\\w*|regression|error\\w*|flaky|repair|troubleshoot)\\b"
+        }
+      ],
+      "skill": "systematic-debugging",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "speed",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "speed",
+          "pattern": "\\b(?:speed up|(?:reduce|cut|lower|measure|profile|compare|trim).{0,40}(?:token (?:costs?|usage|count|budget)|tokens|cpu usage|prompt size|inference cost))\\b"
+        },
+        {
+          "id": "speed",
+          "pattern": "\\b(?:(?:reduce|improve|optimi[sz]e|measure|profile).{0,48}(?:latency|performance|throughput|memory|startup|runtime))\\b"
+        },
+        {
+          "id": "speed",
+          "pattern": "\\b(?:optim\\w*|slow\\w*|latency|performance|faster|benchmark\\w*)\\b"
+        }
+      ],
+      "skill": "measuring-performance",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "plan",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "plan",
+          "pattern": "^\\s*(?:please )?(?:write|draft|create) (?:an? |the )?(?:implementation )?plan\\b[^\\n]{0,170}[.:!?]\\s*\\n"
+        },
+        {
+          "id": "plan",
+          "pattern": "\\b(?:(?:multiple|several|many) (?:steps|stages|phases)|multi[- ]step|implementation plan|write (?:a |the )?plan)\\b"
+        },
+        {
+          "id": "plan",
+          "pattern": "\\b(?:plan|architect\\w*|specification)\\b"
+        }
+      ],
+      "skill": "writing-plans",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "build",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "build",
+          "pattern": "^\\s*(?:please )?(?:implement|build|add) (?:the |this |a |an )?(?:requested |following |new )?(?:behavior|feature|function|class|api|endpoint|change|support)\\b[^\\n]{0,160}[.:!?]\\s*\\n"
+        },
+        {
+          "id": "build",
+          "pattern": "\\b(?:tdd|test.driven|(?:add|build|implement|create|change|update|edit|write|refactor|migrate|integrate|develop|replace|remove|rename|ship|make|install|configure|rebuild|test)\\s+[\\w./-]+)\\b"
+        }
+      ],
+      "skill": "test-driven-development",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "verify",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "verify",
+          "pattern": "^\\s*(?:please )?(?:verify|validate|confirm) [^\\n]{1,180}[.:!?]\\s*\\n"
+        },
+        {
+          "id": "verify",
+          "pattern": "^\\s*(?:please\\s+)?(?:confirm|verify|validate|check whether|prove)\\b"
+        },
+        {
+          "id": "verify",
+          "pattern": "\\b(?:(?:verify|validate|confirm|prove|check)\\s+[\\w./-]+)\\b"
+        }
+      ],
+      "skill": "verification-before-completion",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    },
+    {
+      "id": "act",
+      "kind": "skill",
+      "intents": [
+        {
+          "id": "act",
+          "pattern": "^\\s*(?:please )?(?:(?:use|invoke|activate|run) )?(?:tinypowers|universal-router)(?:\\s*,\\s*go)?[.!]?\\s*$"
+        }
+      ],
+      "skill": "using-superpowers",
+      "procedure_tiers": [
+        "short",
+        "checklist",
+        "full"
+      ]
+    }
+  ]
+}

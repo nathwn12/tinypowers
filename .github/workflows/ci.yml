@@ -24,3 +24,7 @@ jobs:
         run: go test -count=1 ./...
       - name: node test
         run: node --test adapters/opencode-v2/
+      - name: muse hook test
+        run: node --test muse-plugin/hooks/
+      - name: generated artifacts fresh
+        run: node tools/generate-rules.mjs --check

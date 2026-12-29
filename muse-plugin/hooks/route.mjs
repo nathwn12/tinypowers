@@ -1,7 +1,12 @@
 // Tiny Powers official Muse Code UserPromptSubmit hook.
-// Deterministic local port of the Go router (router.go / modes.go).
+// Thin adapter: asks the Go binary for one protocol v1 decision first
+// (protocol/PROTOCOL.md). The generated rules.json port below is a frozen
+// fallback used only when the binary is absent or its output is invalid;
+// it is never expanded with new routing logic.
 // Reads one JSON object on stdin, prints exactly one JSON object on stdout.
-import { readFileSync, mkdirSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, renameSync, unlinkSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -192,12 +197,52 @@ function saveAutonomy(a) {
   }
 }
 
+// Binary-first path. Returns a context string (possibly '' for a valid
+// no-route decision), or null when the binary is absent/invalid and the
+// frozen fallback below must answer instead.
+function binaryContextFor(task) {
+  try {
+    const exeName = process.platform === 'win32' ? 'tinypowers.exe' : 'tinypowers';
+    let bin = process.env.TINYPOWERS_BIN || '';
+    if (!bin) {
+      const rel = fileURLToPath(new URL('../../' + exeName, import.meta.url));
+      if (existsSync(rel)) bin = rel;
+    }
+    const r = spawnSync(bin || exeName, ['--json'], {
+      input: task, encoding: 'utf8', timeout: 3500, windowsHide: true, maxBuffer: 65536,
+    });
+    if (r.error) return null;
+    if (r.status === 3) return '';
+    if (r.status !== 0) return null;
+    const d = JSON.parse(String(r.stdout ?? '').trim());
+    if (!d || typeof d !== 'object' || d.schema_version !== 1) return null;
+    const autonomyLine = (a, directive) => `Autonomy: ${a} mode. ${directive}`;
+    if (typeof d.route_mode === 'string') {
+      if (!/^[a-z]+$/.test(d.route_mode) || !/^[a-z][a-z-]+$/.test(d.skill ?? '')) return null;
+      if (typeof d.procedure !== 'string' || !d.procedure.trim() || d.procedure.length > 8192) return null;
+      if (!validAutonomy(d.autonomy) || typeof d.directive !== 'string' || !d.directive) return null;
+      const base = typeof d.base === 'string' && d.base.trim() ? ` ${d.base.trim()}` : '';
+      const hint = `[tiny-powers/${d.route_mode}] ${d.skill} | ${d.procedure.trim()}${base}`;
+      return `${hint}\n${autonomyLine(d.autonomy, d.directive)}`;
+    }
+    if (typeof d.switched === 'string') {
+      if (!validAutonomy(d.switched) || typeof d.directive !== 'string' || !d.directive) return null;
+      return autonomyLine(d.switched, d.directive);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function contextFor(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return '';
   if (payload.hook_event_name && payload.hook_event_name !== 'UserPromptSubmit') return '';
   const task = payload.prompt;
   if (typeof task !== 'string' || !task.trim()) return '';
   if (offEnv(process.env)) return '';
+  const fromBinary = binaryContextFor(task);
+  if (fromBinary !== null) return fromBinary;
   let switched = '';
   let requested = '';
   let current = task;

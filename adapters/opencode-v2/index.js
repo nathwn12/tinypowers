@@ -5,7 +5,6 @@
 // Only the request system array is extended.
 
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -100,19 +99,23 @@ function run(file, args, input, env, timeout, cwd) {
   });
 }
 
-// --why selects a skill without changing the user's autonomy settings.
+// --json asks the Go core for one protocol v1 decision (procedure tier
+// included); this adapter only validates it and formats the hint line.
+// Invalid, empty, or timed-out output is a silent no-op.
 export async function hintForTask(task, opts = {}) {
   try {
     const env = opts.env ?? process.env;
     if (isOff(env) || typeof task !== 'string' || !task.trim() || task.length > 65536) return '';
     const binary = 'binary' in opts ? opts.binary : resolveBinary(env);
     if (!binary) return '';
-    const stdout = await run(binary, ['--why'], task, env, opts.timeout ?? 750);
-    const { route_mode: mode, skill } = JSON.parse(stdout);
+    const stdout = await run(binary, ['--json'], task, env, opts.timeout ?? 750);
+    const d = JSON.parse(stdout);
+    if (d.schema_version !== 1) return '';
+    const { route_mode: mode, skill, procedure, base } = d;
     if (!/^[a-z]+$/.test(mode ?? '') || !/^[a-z][a-z-]+$/.test(skill ?? '')) return '';
-    const manual = await readFile(path.join(REPO_ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
-    const step = /^## Tinypowers\s+([^\r\n]+)/m.exec(manual)?.[1];
-    return step ? `[tiny-powers/${mode}] ${skill} | ${step.slice(0, 600)}` : `[tiny-powers/${mode}] ${skill}`;
+    if (typeof procedure !== 'string' || !procedure.trim() || procedure.length > 8192) return '';
+    const tail = typeof base === 'string' && base.trim() ? ` ${base.trim()}` : '';
+    return `[tiny-powers/${mode}] ${skill} | ${procedure.trim()}${tail}`;
   } catch { return ''; }
 }
 
