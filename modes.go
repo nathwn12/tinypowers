@@ -21,10 +21,6 @@ const (
 
 const defaultAutonomy = "agent"
 
-func validAutonomy(a string) bool {
-	return a == "human" || a == "agent" || a == "ultra"
-}
-
 func directiveFor(a string) string {
 	switch a {
 	case "human":
