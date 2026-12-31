@@ -2,7 +2,9 @@
 
 # tinypowers
 
-**One binary, one skill — every task routed to the right workflow mode and procedure.**
+**One binary, one skill — route matching tasks to a workflow mode and procedure.**
+
+A fork of [obra/superpowers](https://github.com/obra/superpowers), tinypowers packages 17 manuals in a Go router with Muse Code and OpenCode V2 integrations. This fork has no published GitHub releases. Build from source or [install a host plugin](#install).
 
 [![CI](https://github.com/nathwn12/tinypowers/actions/workflows/ci.yml/badge.svg)](https://github.com/nathwn12/tinypowers/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/nathwn12/tinypowers)](LICENSE)
@@ -22,18 +24,22 @@
 
 ## Quick Start
 
+From the repository root with Go 1.23 or newer, run the following commands.
+
 ~~~sh
 go build -o tinypowers .
 ./tinypowers --json "fix a flaky test"
 ~~~
 
-On Windows the binary is `tinypowers.exe` (`.\tinypowers.exe --json "fix a flaky test"`). Building needs Go 1.23 or newer; Go module dependencies are standard library only. Everything runs offline — no network, no model calls. Copy the `tiny-powers/` folder (the whole skill) into your agent's skills directory.
+Illustrative JSON excerpt from the routing rule, assuming routing is enabled: `{"route_mode":"debug","skill":"systematic-debugging"}`.
+
+On Windows, build with `go build -o tinypowers.exe .`. Go module dependencies are standard library only. The built router runs offline — no network, no model calls. Copy the `tiny-powers/` folder (the whole skill) into your agent's skills directory.
 
 ## Install
 
 | Host | Install | What you get |
 |---|---|---|
-| OpenCode V2 | `opencode plugin add "tiny-powers@git+https://github.com/nathwn12/tinypowers.git"` (or add that entry to `plugins` in `~/.config/opencode/opencode.jsonc`) | No npm needed: the `tiny-powers` skill plus a session context hook (`ctx.session.hook('context', ...)`) via the root `package.json` git plugin entrypoint. Go builds the binary on first run if needed. |
+| OpenCode V2 | `opencode plugin add "tiny-powers@git+https://github.com/nathwn12/tinypowers.git"` (or add that entry to `plugins` in `~/.config/opencode/opencode.jsonc`) | No npm needed: the `tiny-powers` skill plus a session context hook (`ctx.session.hook('context', ...)`) via the root `package.json` git plugin entrypoint. If needed, the plugin attempts a background build when Go is available. |
 | Muse Code | `muse plugins marketplace add tinypowers https://github.com/nathwn12/tinypowers.git`, `muse plugins install tiny-powers@tinypowers`, `muse plugins approve tiny-powers` | Native package in `muse-plugin/`: `tiny-powers` skill, `/tiny-powers-route` command, and `UserPromptSubmit` hook. |
 | Generic agent | `go build -o tinypowers .` (Go 1.23+) and copy the `tiny-powers/` skill folder into your host's skills directory | Binary + `SKILL.md`. Put the binary on PATH or reference its absolute path in the skill; a pasted skill without the binary still works through its built-in fallback table. |
 
@@ -59,7 +65,7 @@ Procedure tiers: `short` ships in the hint for routine work, `checklist` serves 
 
 ## Autonomy modes
 
-Three modes, switched only by the user's chat words and persisted across sessions:
+Switch autonomy by chat phrase or with `tinypowers --mode <mode>`.
 
 | Mode | Chat phrases | Behavior |
 |---|---|---|
@@ -71,7 +77,7 @@ A mode phrase may prefix a task ("human mode: fix the failing test") to switch a
 
 ### State file
 
-The binary stores the choice in a state file, resolved in this order: `UNIVERSAL_ROUTER_STATE` (exact file path; compatibility alias), else `$XDG_CONFIG_HOME/universal-router/state.json`, else `~/.config/universal-router/state.json`. Every new session on the machine reads the same file, so the mode survives hosts and restarts.
+The binary stores the choice in a state file, resolved in this order: `UNIVERSAL_ROUTER_STATE` (exact file path; compatibility alias), else `$XDG_CONFIG_HOME/universal-router/state.json`, else `~/.config/universal-router/state.json`. Sessions share the saved mode when they resolve the same file.
 
 Autonomy state is one small JSON file: `{"autonomy": "agent", "updated_at": "..."}`. A missing or unreadable file falls back to `agent` instead of failing. Delete the file to reset.
 
@@ -85,7 +91,7 @@ muse plugins install tiny-powers@tinypowers
 muse plugins approve tiny-powers
 ~~~
 
-Already installed? Refresh the marketplace snapshot from GitHub, update the plugin, and re-validate (all local, no npm):
+Already installed? Refresh the marketplace snapshot from GitHub, update the plugin, and validate the local plugin from the repository root (no npm step):
 
 ~~~sh
 muse plugins marketplace update <marketplace-name>
@@ -97,12 +103,12 @@ The plugin contributes a `tiny-powers` skill, a `/tiny-powers-route` command, an
 
 ## OpenCode V2
 
-The root `package.json` exposes `adapters/opencode-v2/index.js` as the git plugin entrypoint, so the install in [Install](#install) needs no npm step. The shim's default export is `{ id: 'tiny-powers', setup(ctx) }`, with `setup` async. Each registration is attached with its rejection swallowed inside a try/catch, so a broken host never sees a throw; setup returns without waiting for the registration promises to settle:
+The root `package.json` exposes `adapters/opencode-v2/index.js` as the git plugin entrypoint, so the install in [Install](#install) needs no npm step. The shim's default export is `{ id: 'tiny-powers', setup(ctx) }`, with `setup` async. Setup awaits both registrations in parallel. Each helper catches registration errors.
 
 - `ctx.skill.transform(cb)` hands the callback an editor. The callback calls `editor.get('tiny-powers')`, checks `editor.list()`, and only then `editor.add(skill)` with `{ id, name, description, path, content }` read from `tiny-powers/SKILL.md`. Nothing host-owned is replaced or mutated.
 - `ctx.session.hook('context', cb)` hands the callback a mutable request. When the binary resolves beside the repo root or on PATH, the shim reads the latest user task, pipes it to `tinypowers` on stdin, and pushes `{ type: 'text', text: hint }` onto `request.system` (guarded by `Array.isArray`). If no binary is present, `setup` builds it from Go source on first run when Go is available.
 
-Missing binary (and no Go toolchain), exit 3, `TINYPOWERS_OFF`/`UNIVERSAL_ROUTER_OFF`, or missing APIs make it a silent no-op. Point your OpenCode V2 plugin config at the repo root or `adapters/opencode-v2`. Full details and smoke test: [adapters/opencode-v2/README.md](adapters/opencode-v2/README.md).
+Missing binary (and no Go toolchain), exit 3, `TINYPOWERS_OFF`/`UNIVERSAL_ROUTER_OFF`, or missing APIs suppress routing hints. Point your OpenCode V2 plugin config at the repo root or `adapters/opencode-v2`. Full details and smoke test: [adapters/opencode-v2/README.md](adapters/opencode-v2/README.md).
 
 ## Verify
 
@@ -111,7 +117,7 @@ go build -o tinypowers .
 go test ./...
 ~~~
 
-Routing decisions are preserved from tinypowers.py: the Go tests port the Python intent cases, and a differential run against the Python router covers the recorded evidence corpus.
+The Go tests cover routing behavior. CI also tests both host adapters and checks generated rules.
 
 ## Migrating from tinypowers 1.1.2
 
@@ -124,7 +130,7 @@ Named skills and their manual contents are unchanged (the same 17 manuals, embed
 
 ## Benchmarks
 
-Go stays primary. A wrapped-block strobe race (30 spawns per block, n=8 pairs) decided against the Blood implementation: decided=true, confidence 0.984375, block medians Go 363.6ms vs Blood 686.7ms per 30 spawns (run.duration; relative estimate 0.902, CI 0.784–0.982), agreeing with direct alternating timing (Go median 11.431ms vs Blood 23.034ms per spawn). The losing Blood implementation is preserved under `contenders/blood/`.
+A historical comparison reported median times of 363.6 ms for Go and 686.7 ms for Blood per 30 launches across eight paired blocks. The [Blood implementation](contenders/blood/) remains available. This checkout lacks the original timing harness and raw results.
 
 ## License
 
